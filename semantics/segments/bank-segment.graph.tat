@@ -1,0 +1,75 @@
+MODULE ::: <graph> {
+  id: bankSegmentModule,
+  access: public,
+  mode: mutable,
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-elements.graph.tat",
+  imports: [
+    controlSegment,
+    rideElement,
+    exitGate,
+    restZone,
+    brakeGate,
+  ],
+}
+
+bankSegment := <node {
+  category: controlSegment,
+  type: bank,
+  expectedDuration: 6,
+  structuralHealth: 98,
+  safetyMargin: 94,
+  flowHealth: 90,
+  comfortHealth: 89,
+  readinessHealth: 97,
+}>
+
+bankElement := <node {
+  category: rideElement,
+  type: bank,
+  expectedDuration: 6,
+  intensity: 4,
+}>
+
+bankExitGate := <node {
+  category: gate,
+  type: exitGate,
+  mode: maintainSpeed,
+}>
+
+bankRestZone := <node {
+  category: safety,
+  type: restZone,
+  occupied: false,
+}>
+
+bankGraph := @seed(graph) {
+  node: [
+    bankSegment,
+    bankElement,
+    bankExitGate,
+    bankRestZone,
+  ],
+  edge: [
+    { bankSegment : contains : bankElement },
+    { bankSegment : hasExitGate : bankExitGate },
+    { bankSegment : hasRestZone : bankRestZone },
+  ],
+  state: {
+    trainProgress: 0,
+    currentSpeed: 6,
+    elapsedTime: 0,
+    targetDuration: 6,
+    segmentReady: true,
+  },
+  meta: {
+    label: Bank,
+  },
+  root: bankSegment,
+}
+
+@export(graph) {
+  exports: [bankGraph],
+}

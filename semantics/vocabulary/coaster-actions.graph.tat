@@ -1,0 +1,81 @@
+MODULE ::: <graph> {
+  id: coasterActionsModule,
+  access: public,
+  mode: readonly,
+}
+
+maintainSpeed := <node {
+  category: action,
+  type: maintainSpeed,
+}>
+
+speedUp := <node {
+  category: action,
+  type: speedUp,
+}>
+
+slowComfortably := <node {
+  category: action,
+  type: slowComfortably,
+}>
+
+enterBrakeRun := <node {
+  category: action,
+  type: enterBrakeRun,
+}>
+
+inchForward := <node {
+  category: action,
+  type: inchForward,
+}>
+
+stopAtBrakeGate := <node {
+  category: action,
+  type: stopAtBrakeGate,
+}>
+
+skipBrakeRun := <node {
+  category: action,
+  type: skipBrakeRun,
+}>
+
+holdForMaintenance := <node {
+  category: action,
+  type: holdForMaintenance,
+}>
+
+actionsGraph := @seed(graph) {
+  node: [
+    maintainSpeed,
+    speedUp,
+    slowComfortably,
+    enterBrakeRun,
+    inchForward,
+    stopAtBrakeGate,
+    skipBrakeRun,
+    holdForMaintenance,
+  ],
+  edge: [],
+  state: {},
+  meta: {
+    purpose: coasterActionVocabulary,
+  },
+  root: maintainSpeed,
+}
+
+@export(graph) {
+  exports: [actionsGraph],
+}
+
+@export(node) {
+  exports: [
+    maintainSpeed,
+    speedUp,
+    slowComfortably,
+    enterBrakeRun,
+    inchForward,
+    stopAtBrakeGate,
+    skipBrakeRun,
+    holdForMaintenance,
+  ],
+}

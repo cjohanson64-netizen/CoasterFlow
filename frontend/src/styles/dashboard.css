@@ -1,0 +1,198 @@
+body {
+  margin: 0;
+  background: #101114;
+  color: #f7f7f7;
+  font-family: system-ui, sans-serif;
+}
+
+.dashboard-page {
+  padding: 32px;
+}
+
+.dashboard-header,
+.segment-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.coasterflow-logo {
+  width: 400px;
+}
+
+.eyebrow {
+  color: #8fd3ff;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.75rem;
+}
+
+.controls,
+.summary-grid,
+.segment-grid {
+  display: grid;
+  gap: 16px;
+  margin: 24px 0;
+}
+
+.controls {
+  grid-template-columns: repeat(6, 1fr);
+}
+
+.summary-grid {
+  grid-template-columns: repeat(2, 1fr);
+}
+
+.segment-grid {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+button,
+.panel,
+.segment-card,
+.status-pill {
+  border: 1px solid #2e3440;
+  background: #181b20;
+  color: #f7f7f7;
+  border-radius: 16px;
+  padding: 16px;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:hover {
+  background: #2e3440;
+}
+
+button:active {
+  background: #8fd3ff;
+  color: #101114;
+}
+
+.segment-card.active {
+  border-color: #8fd3ff;
+  box-shadow: 0 0 20px rgba(143, 211, 255, 0.25);
+  transform: translateY(-4px);
+  transition:
+    transform 250ms ease,
+    border-color 250ms ease,
+    box-shadow 250ms ease;
+}
+
+.segment-card.warning {
+  border-color: orange;
+}
+
+.segment-card.danger {
+  border-color: red;
+}
+
+.progress-track {
+  height: 10px;
+  background: #2e3440;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: #8fd3ff;
+  transition: width 1s linear;
+}
+
+.train-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.train-badge {
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: #263241;
+  border: 1px solid #8fd3ff;
+  font-size: 0.8rem;
+}
+
+.train-badge.held {
+  opacity: 0.65;
+  border-color: #666;
+}
+
+.train-badge.blocked {
+  border-color: #ff7a7a;
+  background: rgba(255, 122, 122, 0.12);
+}
+
+.track-builder-panel {
+  margin: 24px 0;
+}
+
+.builder-row {
+  display: flex;
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.builder-row select,
+.custom-segment-fieldset input {
+  border: 1px solid #2e3440;
+  background: #101114;
+  color: #f7f7f7;
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.layout-list {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+.layout-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #2e3440;
+  background: #101114;
+  border-radius: 12px;
+  padding: 10px 12px;
+}
+
+.custom-segment-fieldset {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  border: 1px solid #2e3440;
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.custom-segment-fieldset legend {
+  color: #8fd3ff;
+  padding: 0 8px;
+}
+
+.custom-segment-fieldset label {
+  display: grid;
+  gap: 6px;
+}
+
+.train-status-panel {
+  grid-column: span 1;
+}
+
+.train-status-grid {
+  display: flex;
+  gap: 12px;
+}
+
+.train-status-card {
+  border: 1px solid #2e3440;
+  border-radius: 12px;
+  padding: 12px;
+  background: #101114;
+}

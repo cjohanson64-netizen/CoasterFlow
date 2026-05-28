@@ -1,0 +1,32 @@
+MODULE ::: <graph>
+
+// TAT v4.1 role-aware yellow lint fixture.
+// Purpose: visually test the first batch of file-role semantic warnings.
+
+hero := <node { id: hero, label: "Hero" }>
+enemy := <node { id: enemy, label: "Enemy" }>
+heroAttacksEnemy := { hero : attacks : enemy }
+
+localNetwork := @seed(network) {
+  graphs: [],
+  anchor: hero,
+}
+
+skillStatus(actor) = {
+  bind: {
+    ready := @query(state) {
+      target: actor,
+      key: ready,
+      value: true,
+    }
+  }
+}
+
+characterCard := @project(graph) {
+  format: card,
+}
+
+combatBoundary :/ {
+  exposes: [damageDealt],
+  listens: [turnStarted],
+}

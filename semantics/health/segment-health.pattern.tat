@@ -1,0 +1,54 @@
+MODULE ::: <pattern> {
+  id: segmentHealthModule,
+  access: public,
+  mode: readonly,
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-health-dimensions.graph.tat",
+  imports: [
+    structuralHealth,
+    safetyMargin,
+    flowHealth,
+    comfortHealth,
+    readinessHealth,
+  ],
+}
+
+segmentHealthScore(segmentGraph) = {
+  bind: {
+    structural := @derive(value) {
+      segmentGraph.structuralHealth * 0.30
+    },
+
+    safety := @derive(value) {
+      segmentGraph.safetyMargin * 0.25
+    },
+
+    flow := @derive(value) {
+      segmentGraph.flowHealth * 0.20
+    },
+
+    comfort := @derive(value) {
+      segmentGraph.comfortHealth * 0.15
+    },
+
+    readiness := @derive(value) {
+      segmentGraph.readinessHealth * 0.10
+    },
+
+    total := @derive(value) {
+      structural + safety + flow + comfort + readiness
+    },
+
+    healthy := @query(value) {
+      target: total,
+      key: greaterThanOrEqual,
+      value: 80,
+    },
+  }
+}
+
+@export(pattern) {
+  exports: [segmentHealthScore],
+}

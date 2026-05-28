@@ -1,0 +1,31 @@
+MODULE ::: <pattern> {
+  id: customSegmentRulesModule,
+  access: public,
+  mode: readonly,
+}
+
+customSegmentRules(candidateSegment) = {
+  bind: {
+    durationPositive := @query(value) {
+      target: candidateSegment.expectedDuration,
+      key: greaterThan,
+      value: 0,
+    },
+
+    comfortSpeedRangeValid := @query(value) {
+      target: candidateSegment.maxComfortSpeed,
+      key: greaterThan,
+      value: candidateSegment.minComfortSpeed,
+    },
+
+    intensityInRange := @query(value) {
+      target: candidateSegment.intensity,
+      key: lessThanOrEqual,
+      value: 10,
+    },
+  }
+}
+
+@export(pattern) {
+  exports: [customSegmentRules],
+}

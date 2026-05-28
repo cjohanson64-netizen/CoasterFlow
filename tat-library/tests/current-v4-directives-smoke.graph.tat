@@ -1,0 +1,136 @@
+MODULE ::: <graph>
+
+// TAT v4 active directive smoke fixture.
+// Keep this focused on directive recognition; syntax-specific fixtures cover shape rules.
+
+hero := <node { id: hero, hp: 10 }>
+monster := <node { id: monster, hp: 5 }>
+hookOut := <hook { id: hookOut, key: "demo", direction: "out" }>
+hookIn := <hook { id: hookIn, key: "demo", direction: "in" }>
+ctx := <context { id: ctx, key: "demo" }>
+edge1 := { hero : attacks : monster }
+
+graph1 := @seed(graph) {
+  node: [hero, monster, hookOut],
+  edge: [edge1],
+  state: {
+    hero.hp: 10,
+    monster.hp: 5,
+  },
+  meta: {},
+  root: hero,
+}
+
+graph2 := @seed(graph) {
+  node: [hookIn],
+  edge: [],
+  state: {},
+  meta: {},
+  root: hookIn,
+}
+
+bridge1 := <bridge {
+  id: bridge1,
+  from: graph1,
+  to: graph2,
+  context: ctx,
+  hooks: [hookOut, hookIn],
+}>
+
+network1 := @seed(network) {
+  graphs: [graph1, graph2],
+  bridges: [bridge1],
+  contexts: [ctx],
+  hooks: [hookOut, hookIn],
+  state: {},
+  meta: {},
+  anchor: graph1,
+}
+
+queryNode := @query(node) {
+  target: graph1,
+  id: hero,
+}
+
+derivedValue := @derive(value) {
+  target: monster,
+  formula: max(monster.hp - 1, 0),
+}
+
+matchedNode := @match(node) {
+  where: {
+    id: hero,
+  },
+}
+
+selectedNode := @select(node) {
+  from: graph1,
+  where: {
+    id: hero,
+  },
+  limit: 1,
+}
+
+traversal := @traverse(graph) {
+  target: graph1,
+  from: hero,
+  to: monster,
+  return: first,
+}
+
+moduleNodes := @import(node) {
+  from: "module.tat",
+  imports: [hero],
+}
+
+@export(node) {
+  exports: [hero, monster],
+}
+
+listener := @when(graph) {
+  target: graph1,
+  condition: queryNode,
+  action: mutateGraph,
+}
+
+mutateGraph := @action(graph) {
+  -> @graft(node) {
+    id: helper,
+  }
+
+  -> @prune(state) {
+    target: monster,
+  }
+
+  -> @update(state) {
+    monster.hp = 4
+  }
+
+  -> @repeat(graph) {
+    target: graph1,
+    maxIterations: 2,
+    while: queryNode,
+    over: [monster],
+    action: mutateGraph,
+  }
+}
+
+injectedGraph := graph1 <- @inject(hookOut, "runtime.py")
+
+projection := graph1
+  <> @project(graph) {
+    format: topology,
+  }
+  <> @who() {
+    include: [actor, target, affected],
+  }
+  <> @what() {
+    include: [actions, changes],
+  }
+  <> @why() {
+    include: [queries, gates, triggers],
+  }
+  <> @how() {
+    include: [flow, actions, mutations, injections, projections],
+    depth: full,
+  }

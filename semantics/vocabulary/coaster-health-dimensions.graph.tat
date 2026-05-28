@@ -1,0 +1,60 @@
+MODULE ::: <graph> {
+  id: coasterHealthDimensionsModule,
+  access: public,
+  mode: readonly,
+}
+
+structuralHealth := <node {
+  category: healthDimension,
+  type: structuralHealth,
+}>
+
+safetyMargin := <node {
+  category: healthDimension,
+  type: safetyMargin,
+}>
+
+flowHealth := <node {
+  category: healthDimension,
+  type: flowHealth,
+}>
+
+comfortHealth := <node {
+  category: healthDimension,
+  type: comfortHealth,
+}>
+
+readinessHealth := <node {
+  category: healthDimension,
+  type: readinessHealth,
+}>
+
+healthDimensionsGraph := @seed(graph) {
+  node: [
+    structuralHealth,
+    safetyMargin,
+    flowHealth,
+    comfortHealth,
+    readinessHealth,
+  ],
+  edge: [],
+  state: {},
+  meta: {
+    purpose: universalSegmentHealthDimensions,
+  },
+  root: structuralHealth,
+}
+
+@export(graph) {
+  exports: [healthDimensionsGraph],
+}
+
+@export(node) {
+  exports: [
+    structuralHealth,
+    safetyMargin,
+    flowHealth,
+    comfortHealth,
+    readinessHealth,
+  ],
+}

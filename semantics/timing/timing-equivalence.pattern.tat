@@ -1,0 +1,32 @@
+MODULE ::: <pattern> {
+  id: timingEquivalenceModule,
+  access: public,
+  mode: readonly,
+}
+
+timingEquivalent(segmentChain, targetWindow) = {
+  bind: {
+    chainDuration := @derive(value) {
+      segmentChain.expectedDuration
+    },
+
+    targetDuration := @derive(value) {
+      targetWindow.targetControlWindow
+    },
+  }
+}
+
+segmentChainDuration(segmentChain) = {
+  bind: {
+    duration := @derive(value) {
+      segmentChain.expectedDuration
+    },
+  }
+}
+
+@export(pattern) {
+  exports: [
+    timingEquivalent,
+    segmentChainDuration,
+  ],
+}

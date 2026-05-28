@@ -1,0 +1,108 @@
+MODULE ::: <graph> {
+  id: weighInterrogativesGraph,
+  access: public,
+  mode: readonly,
+}
+
+segmentA := <node {
+  id: segmentA,
+  comfort: 8,
+  throughput: 4,
+  safety: 9,
+}>
+
+segmentB := <node {
+  id: segmentB,
+  comfort: 5,
+  throughput: 9,
+  safety: 7,
+}>
+
+segmentC := <node {
+  id: segmentC,
+  comfort: 7,
+  throughput: 6,
+  safety: 8,
+}>
+
+coasterGraph := @seed(graph) {
+  node: [
+    segmentA,
+    segmentB,
+    segmentC,
+  ],
+  edge: [
+    { segmentA : connectsTo : segmentB },
+    { segmentB : connectsTo : segmentC },
+  ],
+  state: {
+    simulationReady: true,
+  },
+  meta: {
+    purpose: "Test @weigh and interrogatives in a graph module",
+  },
+  root: segmentA,
+}
+
+weights := @weigh(node) {
+  target: segmentA,
+  options: [
+    segmentA,
+    segmentB,
+    segmentC,
+  ],
+  factors: [
+    @derive(value) { node.comfort * 4 },
+    @derive(value) { node.throughput * 3 },
+    @derive(value) { node.safety * 5 },
+  ],
+}
+
+bestSegment := @select(node) {
+  from: weights,
+  orderBy: percentage,
+  limit: 1,
+}
+
+whoBest := @who() {
+  target: bestSegment,
+}
+
+whatBest := @what() {
+  target: bestSegment,
+}
+
+whereBest := @where() {
+  target: bestSegment,
+}
+
+whenBest := @when() {
+  target: bestSegment,
+}
+
+whyBest := @why() {
+  target: bestSegment,
+}
+
+howBest := @how() {
+  target: bestSegment,
+  depth: full,
+}
+
+projection := coasterGraph <> @project(graph) {
+  graph: true,
+  state: true,
+  meta: true,
+  trace: true,
+  timeline: true,
+}
+
+@export(graph) {
+  exports: [coasterGraph],
+}
+
+@export(projection) {
+  exports: [
+    projection,
+  ],
+}

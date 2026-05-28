@@ -1,0 +1,52 @@
+MODULE ::: <pattern> {
+  id: dispatchMeaningPatternModule,
+  access: public,
+  mode: readonly,
+}
+
+@import(graph) {
+  from: "./dispatch-meaning.graph.tat",
+  imports: [
+    dispatchMeaningGraph,
+  ],
+}
+
+dispatchMeaning(runtimeNetwork) = {
+  bind: {
+    dispatchRequested := @query(state) {
+      target: runtimeNetwork,
+      key: dispatchRequested,
+      value: true,
+    },
+
+    dispatchApplied := @query(state) {
+      target: runtimeNetwork,
+      key: dispatchApplied,
+      value: true,
+    },
+
+    heldTrainMissing := @query(state) {
+      target: runtimeNetwork,
+      key: heldTrainAvailable,
+      value: false,
+    },
+
+    stationExitBlocked := @query(state) {
+      target: runtimeNetwork,
+      key: stationExitClear,
+      value: false,
+    },
+
+    liftBlocked := @query(state) {
+      target: runtimeNetwork,
+      key: liftOccupied,
+      value: true,
+    },
+  }
+}
+
+@export(pattern) {
+  exports: [
+    dispatchMeaning,
+  ],
+}

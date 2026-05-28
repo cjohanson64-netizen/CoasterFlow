@@ -1,0 +1,52 @@
+MODULE ::: <graph> {
+  id: maintenanceModule,
+  access: public,
+  mode: mutable,
+}
+
+maintenanceState := <node {
+  category: safety,
+  type: maintenanceState,
+  maintenanceActive: false,
+  maintenanceRequired: false,
+  maintenanceCompleted: true,
+}>
+
+riderSafetyState := <node {
+  category: safety,
+  type: riderSafetyState,
+  riderSafe: true,
+}>
+
+releaseSafetyState := <node {
+  category: safety,
+  type: releaseSafetyState,
+  canRelease: true,
+}>
+
+maintenanceGraph := @seed(graph) {
+  node: [
+    maintenanceState,
+    riderSafetyState,
+    releaseSafetyState,
+  ],
+  edge: [
+    { maintenanceState : constrains : releaseSafetyState },
+    { riderSafetyState : constrains : releaseSafetyState },
+  ],
+  state: {
+    maintenanceActive: false,
+    maintenanceRequired: false,
+    maintenanceCompleted: true,
+    riderSafe: true,
+    canRelease: true,
+  },
+  meta: {
+    label: MaintenanceSafety,
+  },
+  root: maintenanceState,
+}
+
+@export(graph) {
+  exports: [maintenanceGraph],
+}

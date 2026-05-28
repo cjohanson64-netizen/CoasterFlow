@@ -1,0 +1,160 @@
+MODULE ::: <graph>
+
+hero := <node {
+  id: hero,
+  label: "Hero",
+  kind: character,
+  class: Wizard,
+  skillPoints: 2,
+}>
+
+fireball := <node {
+  id: fireball,
+  label: "Fireball",
+  kind: skill,
+  element: fire,
+  unlocked: false,
+}>
+
+iceShard := <node {
+  id: iceShard,
+  label: "Ice Shard",
+  kind: skill,
+  element: ice,
+  unlocked: false,
+}>
+
+unused  := <node {
+  id: iceShard,
+  label: "Ice Shard",
+  kind: skill,
+  element: ice,
+  unlocked: false,
+}>
+
+heroToFireball := { hero : canUnlock : fireball }
+heroToIceShard := { hero : canUnlock : iceShard }
+
+@export(node) {
+  exports: [
+    hero,
+    fireball,
+    iceShard,
+  ],
+}
+
+@export(pattern) {
+  exports: [
+    skillStatus,
+    skillProgression,
+  ],
+}
+
+skillGraph := @seed(graph) {
+  node: [hero, fireball, iceShard, unused],
+  edge: [heroToFireball, heroToIceShard],
+  state: {
+    hero.skillPoints: 2,
+    fireball.unlocked: false,
+    iceShard.unlocked: false,
+  },
+  meta: {
+    fireball.kind: skill,
+    iceShard.kind: skill,
+  },
+  root: hero
+}
+
+skillStatus(actor, skill) = {
+  bind: {
+    learned := @query(state) {
+      target: skill,
+      key: unlocked,
+      value: true,
+    },
+
+    unlockable := @query(edge) {
+      from: actor,
+      relation: canUnlock,
+      to: skill,
+    },
+
+    displayMeta := @select(meta) {
+      from: skillGraph,
+      where: {
+        target: skill,
+      },
+      orderBy: key,
+      limit: 10,
+    },
+  }
+}
+
+skillProgression(actor, sourceFile) = {
+  bind: {
+    module := @import(node) {
+      from: sourceFile,
+      imports: [
+        fireball,
+        iceShard,
+      ],
+    },
+
+    candidates := @select(node) {
+      from: module,
+      where: {
+        kind: skill,
+      },
+      orderBy: element,
+      limit: 10,
+    },
+  }
+}
+
+fireballStatus := skillStatus(hero, fireball)
+heroSkillProgression := skillProgression(hero, "skills.tat")
+canShowFireballUnlock := fireballStatus.unlockable
+
+unlockSkill := @action(graph) {
+  ?> @query(state) {
+    target: fireball,
+    key: unlocked,
+    value: false,
+  }
+
+  -> @update(state) {
+    fireball.unlocked = true
+  }
+}
+
+patternLoop := heroSkillProgression
+  -> @repeat(pattern) {
+    target: heroSkillProgression,
+    maxIterations: 10,
+
+    while: @query(state) {
+      target: hero,
+      key: skillPoints,
+      value: > 0,
+    },
+
+    over: @select(node) {
+      from: heroSkillProgression.candidates,
+      where: {
+        unlocked: false,
+      },
+      orderBy: element,
+      limit: 1,
+    },
+
+    action: {
+      -> unlockSkill(skillGraph)
+    }
+  }
+
+explainPatternLoop := skillGraph
+  -> unlockSkill(skillGraph)
+  <> @how() {
+    include: [flow, actions, mutations],
+    depth: full,
+  }

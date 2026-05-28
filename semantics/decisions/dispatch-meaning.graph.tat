@@ -1,0 +1,76 @@
+MODULE ::: <graph> {
+  id: dispatchMeaningModule,
+  access: public,
+  mode: mutable,
+}
+
+dispatchMeaningRoot := <node {
+  id: dispatchMeaningRoot,
+  category: dispatchMeaning,
+}>
+
+dispatchBlocked := <node {
+  id: dispatchBlocked,
+  status: blocked,
+  severity: danger,
+}>
+
+dispatchAllowed := <node {
+  id: dispatchAllowed,
+  status: allowed,
+  severity: success,
+}>
+
+dispatchIdle := <node {
+  id: dispatchIdle,
+  status: idle,
+  severity: normal,
+}>
+
+noHeldTrainAtStation := <node {
+  id: noHeldTrainAtStation,
+  reason: no_held_train_at_station,
+}>
+
+stationExitNotClear := <node {
+  id: stationExitNotClear,
+  reason: station_exit_not_clear,
+}>
+
+liftOccupied := <node {
+  id: liftOccupied,
+  reason: lift_occupied,
+}>
+
+dispatchMeaningGraph := @seed(graph) {
+  node: [
+    dispatchMeaningRoot,
+    dispatchBlocked,
+    dispatchAllowed,
+    dispatchIdle,
+    noHeldTrainAtStation,
+    stationExitNotClear,
+    liftOccupied,
+  ],
+  edge: [
+    { dispatchMeaningRoot : hasStatus : dispatchBlocked },
+    { dispatchMeaningRoot : hasStatus : dispatchAllowed },
+    { dispatchMeaningRoot : hasStatus : dispatchIdle },
+    { dispatchBlocked : canBeCausedBy : noHeldTrainAtStation },
+    { dispatchBlocked : canBeCausedBy : stationExitNotClear },
+    { dispatchBlocked : canBeCausedBy : liftOccupied },
+  ],
+  state: {
+    dispatchMeaningRoot.ready: true,
+  },
+  meta: {
+    dispatchMeaningRoot.label: "DispatchMeaning",
+  },
+  root: dispatchMeaningRoot,
+}
+
+@export(graph) {
+  exports: [
+    dispatchMeaningGraph,
+  ],
+}

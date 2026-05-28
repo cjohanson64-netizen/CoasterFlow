@@ -1,0 +1,74 @@
+MODULE ::: <projection> {
+  id: healthPanelProjectionModule,
+  access: public,
+  mode: readonly,
+}
+
+@import(network) {
+  from: "../networks/coaster-runtime.network.tat",
+  imports: [
+    coasterFlowNetwork,
+    coasterSafetyNetwork,
+    coasterMaintenanceNetwork,
+  ],
+}
+
+healthPanelProjection := coasterSafetyNetwork <> @project(network) {
+  format: custom,
+  view: healthPanel,
+  include: [
+    state,
+    meta,
+  ],
+  data: {
+    dimensions: [
+      safety,
+      flow,
+      maintenance,
+      readiness,
+    ],
+  },
+}
+
+flowHealthProjection := coasterFlowNetwork <> @project(network) {
+  format: custom,
+  view: flowHealth,
+  include: [
+    state,
+    meta,
+  ],
+  data: {
+    fields: [
+      scheduleDelta,
+      remainingTime,
+      currentSpeed,
+      targetDuration,
+      flowHealthy,
+    ],
+  },
+}
+
+maintenanceHealthProjection := coasterMaintenanceNetwork <> @project(network) {
+  format: custom,
+  view: maintenanceHealth,
+  include: [
+    state,
+    meta,
+  ],
+  data: {
+    fields: [
+      maintenanceRequested,
+      maintenanceActive,
+      maintenanceCompleted,
+      canRelease,
+    ],
+  },
+}
+
+@export(projection) {
+  exports: [
+    healthPanelProjection,
+    flowHealthProjection,
+    maintenanceHealthProjection,
+  ],
+}

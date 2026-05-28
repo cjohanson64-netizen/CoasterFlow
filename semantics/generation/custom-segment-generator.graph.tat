@@ -1,0 +1,69 @@
+MODULE ::: <graph> {
+  id: customSegmentGeneratorModule,
+  access: public,
+  mode: mutable,
+}
+
+@import(graph) {
+  from: "./custom-segment-template.graph.tat",
+  imports: [customSegmentTemplateGraph],
+}
+
+generatedSegmentCandidate := <node {
+  category: generatedSegment,
+  type: custom,
+  expectedDuration: 12,
+  minComfortSpeed: 4,
+  maxComfortSpeed: 9,
+  intensity: 5,
+  structuralHealth: 95,
+  safetyMargin: 90,
+  flowHealth: 85,
+  comfortHealth: 85,
+  readinessHealth: 90,
+}>
+
+generatedRideElement := <node {
+  category: rideElement,
+  type: custom,
+  expectedDuration: 12,
+  intensity: 5,
+}>
+
+generatedExitGate := <node {
+  category: gate,
+  type: exitGate,
+  mode: maintainSpeed,
+}>
+
+generatedRestZone := <node {
+  category: safety,
+  type: restZone,
+  occupied: false,
+}>
+
+generatedSegmentGraph := @seed(graph) {
+  node: [
+    generatedSegmentCandidate,
+    generatedRideElement,
+    generatedExitGate,
+    generatedRestZone,
+  ],
+  edge: [
+    { generatedSegmentCandidate : contains : generatedRideElement },
+    { generatedSegmentCandidate : hasExitGate : generatedExitGate },
+    { generatedSegmentCandidate : hasRestZone : generatedRestZone },
+  ],
+  state: {
+    generated: true,
+    valid: true,
+  },
+  meta: {
+    label: GeneratedCustomSegment,
+  },
+  root: generatedSegmentCandidate,
+}
+
+@export(graph) {
+  exports: [generatedSegmentGraph],
+}

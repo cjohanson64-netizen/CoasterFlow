@@ -1,0 +1,28 @@
+MODULE ::: <pattern> {
+  id: structuralHealthModule,
+  access: public,
+  mode: readonly,
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-health-dimensions.graph.tat",
+  imports: [
+    structuralHealth,
+    safetyMargin,
+    flowHealth,
+    comfortHealth,
+    readinessHealth,
+  ],
+}
+
+structuralHealthScore(segmentGraph) = {
+  bind: {
+    score := @derive(value) {
+      segmentGraph.structuralHealth
+    },
+  }
+}
+
+@export(pattern) {
+  exports: [structuralHealthScore],
+}

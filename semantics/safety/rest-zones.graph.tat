@@ -1,0 +1,56 @@
+MODULE ::: <graph> {
+  id: restZonesModule,
+  access: public,
+  mode: mutable,
+}
+
+@import(graph) {
+  from: "../segments/station-segment.graph.tat",
+  imports: [stationGraph],
+}
+
+@import(graph) {
+  from: "../segments/lift-segment.graph.tat",
+  imports: [liftGraph],
+}
+
+@import(graph) {
+  from: "../segments/slide-segment.graph.tat",
+  imports: [slideGraph],
+}
+
+@import(graph) {
+  from: "../segments/brake-run-segment.graph.tat",
+  imports: [brakeRunGraph],
+}
+
+restZoneSystem := <node {
+  category: safetySystem,
+  type: restZoneSystem,
+}>
+
+restZonesGraph := @seed(graph) {
+  node: [
+    restZoneSystem,
+  ],
+  edge: [],
+  state: {
+    activeCartCount: 1,
+    safeRestZoneCount: 4,
+    restZoneCapacityValid: true,
+  },
+  meta: {
+    label: RestZones,
+    sourceGraphs: [
+      stationGraph,
+      liftGraph,
+      slideGraph,
+      brakeRunGraph,
+    ],
+  },
+  root: restZoneSystem,
+}
+
+@export(graph) {
+  exports: [restZonesGraph],
+}

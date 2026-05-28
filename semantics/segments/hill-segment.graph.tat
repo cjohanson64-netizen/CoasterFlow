@@ -1,0 +1,75 @@
+MODULE ::: <graph> {
+  id: hillSegmentModule,
+  access: public,
+  mode: mutable,
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-elements.graph.tat",
+  imports: [
+    controlSegment,
+    rideElement,
+    exitGate,
+    restZone,
+    brakeGate,
+  ],
+}
+
+hillSegment := <node {
+  category: controlSegment,
+  type: hill,
+  expectedDuration: 12,
+  structuralHealth: 97,
+  safetyMargin: 93,
+  flowHealth: 88,
+  comfortHealth: 91,
+  readinessHealth: 96,
+}>
+
+hillElement := <node {
+  category: rideElement,
+  type: hill,
+  expectedDuration: 12,
+  intensity: 5,
+}>
+
+hillExitGate := <node {
+  category: gate,
+  type: exitGate,
+  mode: maintainSpeed,
+}>
+
+hillRestZone := <node {
+  category: safety,
+  type: restZone,
+  occupied: false,
+}>
+
+hillGraph := @seed(graph) {
+  node: [
+    hillSegment,
+    hillElement,
+    hillExitGate,
+    hillRestZone,
+  ],
+  edge: [
+    { hillSegment : contains : hillElement },
+    { hillSegment : hasExitGate : hillExitGate },
+    { hillSegment : hasRestZone : hillRestZone },
+  ],
+  state: {
+    trainProgress: 0,
+    currentSpeed: 6,
+    elapsedTime: 0,
+    targetDuration: 12,
+    segmentReady: true,
+  },
+  meta: {
+    label: Hill,
+  },
+  root: hillSegment,
+}
+
+@export(graph) {
+  exports: [hillGraph],
+}

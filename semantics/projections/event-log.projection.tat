@@ -1,0 +1,76 @@
+MODULE ::: <projection> {
+  id: eventLogProjectionModule,
+  access: public,
+  mode: readonly,
+}
+
+@import(network) {
+  from: "../networks/coaster-runtime.network.tat",
+  imports: [
+    coasterDispatchNetwork,
+    coasterFlowNetwork,
+    coasterSafetyNetwork,
+    coasterMaintenanceNetwork,
+  ],
+}
+
+dispatchEventsProjection := coasterDispatchNetwork <> @project(network) {
+  format: custom,
+  view: eventLog,
+  include: [
+    history,
+    hooks,
+    meta,
+  ],
+  data: {
+    source: dispatch,
+  },
+}
+
+flowEventsProjection := coasterFlowNetwork <> @project(network) {
+  format: custom,
+  view: eventLog,
+  include: [
+    history,
+    hooks,
+    meta,
+  ],
+  data: {
+    source: flow,
+  },
+}
+
+safetyEventsProjection := coasterSafetyNetwork <> @project(network) {
+  format: custom,
+  view: eventLog,
+  include: [
+    history,
+    hooks,
+    meta,
+  ],
+  data: {
+    source: safety,
+  },
+}
+
+maintenanceEventsProjection := coasterMaintenanceNetwork <> @project(network) {
+  format: custom,
+  view: eventLog,
+  include: [
+    history,
+    hooks,
+    meta,
+  ],
+  data: {
+    source: maintenance,
+  },
+}
+
+@export(projection) {
+  exports: [
+    dispatchEventsProjection,
+    flowEventsProjection,
+    safetyEventsProjection,
+    maintenanceEventsProjection,
+  ],
+}

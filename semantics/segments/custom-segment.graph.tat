@@ -1,0 +1,75 @@
+MODULE ::: <graph> {
+  id: customSegmentModule,
+  access: public,
+  mode: mutable,
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-elements.graph.tat",
+  imports: [
+    controlSegment,
+    rideElement,
+    exitGate,
+    restZone,
+    brakeGate,
+  ],
+}
+
+customSegment := <node {
+  category: controlSegment,
+  type: custom,
+  expectedDuration: 12,
+  structuralHealth: 95,
+  safetyMargin: 90,
+  flowHealth: 85,
+  comfortHealth: 85,
+  readinessHealth: 90,
+}>
+
+customElement := <node {
+  category: rideElement,
+  type: custom,
+  expectedDuration: 12,
+  intensity: 5,
+}>
+
+customExitGate := <node {
+  category: gate,
+  type: exitGate,
+  mode: maintainSpeed,
+}>
+
+customRestZone := <node {
+  category: safety,
+  type: restZone,
+  occupied: false,
+}>
+
+customGraph := @seed(graph) {
+  node: [
+    customSegment,
+    customElement,
+    customExitGate,
+    customRestZone,
+  ],
+  edge: [
+    { customSegment : contains : customElement },
+    { customSegment : hasExitGate : customExitGate },
+    { customSegment : hasRestZone : customRestZone },
+  ],
+  state: {
+    trainProgress: 0,
+    currentSpeed: 6,
+    elapsedTime: 0,
+    targetDuration: 12,
+    segmentReady: true,
+  },
+  meta: {
+    label: CustomSegment,
+  },
+  root: customSegment,
+}
+
+@export(graph) {
+  exports: [customGraph],
+}

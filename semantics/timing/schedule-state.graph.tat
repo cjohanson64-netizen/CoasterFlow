@@ -1,0 +1,53 @@
+MODULE ::: <graph> {
+  id: scheduleStateModule,
+  access: public,
+  mode: mutable,
+}
+
+onSchedule := <node {
+  category: scheduleState,
+  type: onSchedule,
+}>
+
+early := <node {
+  category: scheduleState,
+  type: early,
+}>
+
+late := <node {
+  category: scheduleState,
+  type: late,
+}>
+
+almostLate := <node {
+  category: scheduleState,
+  type: almostLate,
+}>
+
+almostEarly := <node {
+  category: scheduleState,
+  type: almostEarly,
+}>
+
+scheduleStateGraph := @seed(graph) {
+  node: [
+    onSchedule,
+    early,
+    late,
+    almostLate,
+    almostEarly,
+  ],
+  edge: [],
+  state: {
+    scheduleDelta: 0,
+    scheduleTolerance: 1,
+  },
+  meta: {
+    label: ScheduleState,
+  },
+  root: onSchedule,
+}
+
+@export(graph) {
+  exports: [scheduleStateGraph],
+}

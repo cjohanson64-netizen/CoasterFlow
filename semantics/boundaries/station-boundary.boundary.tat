@@ -1,0 +1,48 @@
+MODULE ::: <boundary> {
+  id: stationBoundaryModule,
+  access: public,
+  mode: readonly,
+}
+
+@import(graph) {
+  from: "../segments/station-segment.graph.tat",
+  imports: [stationGraph],
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-channels.graph.tat",
+  imports: [
+    segmentStatus,
+    safetyRequest,
+    safetyClear,
+    safetyAlmostClear,
+    speedAdjustmentRequest,
+    speedAdjustmentGranted,
+    brakePointDecision,
+    maintenanceStarted,
+    maintenanceCompleted,
+    dispatchRequest,
+    dispatchGranted,
+    dispatchDenied,
+  ],
+}
+
+stationBoundary :/ {
+  networks: [],
+  graphs: [stationGraph],
+  listens: [
+    dispatchGranted,
+    dispatchDenied,
+    safetyClear,
+    safetyAlmostClear,
+  ],
+  exposes: [
+    dispatchRequest,
+    segmentStatus,
+    safetyRequest,
+  ],
+}
+
+@export(boundary) {
+  exports: [stationBoundary],
+}

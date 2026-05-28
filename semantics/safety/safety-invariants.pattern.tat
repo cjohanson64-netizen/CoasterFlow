@@ -1,0 +1,67 @@
+MODULE ::: <pattern> {
+  id: safetyInvariantsModule,
+  access: public,
+  mode: readonly,
+}
+
+cartRestZoneInvariant(restZonesGraph) = {
+  bind: {
+    capacitySafe := @query(state) {
+      target: restZonesGraph,
+      key: restZoneCapacityValid,
+      value: true,
+    },
+  }
+}
+
+releaseInvariant(maintenanceGraph) = {
+  bind: {
+    riderSafe := @query(state) {
+      target: maintenanceGraph,
+      key: riderSafe,
+      value: true,
+    },
+
+    maintenanceComplete := @query(state) {
+      target: maintenanceGraph,
+      key: maintenanceCompleted,
+      value: true,
+    },
+
+    canRelease := @query(state) {
+      target: maintenanceGraph,
+      key: canRelease,
+      value: true,
+    },
+  }
+}
+
+brakeGateInvariant(brakeGatesGraph) = {
+  bind: {
+    allGatesReady := @query(state) {
+      target: brakeGatesGraph,
+      key: allGatesReady,
+      value: true,
+    },
+
+    nextSegmentSafe := @query(state) {
+      target: brakeGatesGraph,
+      key: nextSegmentSafe,
+      value: true,
+    },
+
+    nextSegmentAlmostSafe := @query(state) {
+      target: brakeGatesGraph,
+      key: nextSegmentAlmostSafe,
+      value: true,
+    },
+  }
+}
+
+@export(pattern) {
+  exports: [
+    cartRestZoneInvariant,
+    releaseInvariant,
+    brakeGateInvariant,
+  ],
+}

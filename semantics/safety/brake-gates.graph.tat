@@ -1,0 +1,40 @@
+MODULE ::: <graph> {
+  id: brakeGatesModule,
+  access: public,
+  mode: mutable,
+}
+
+@import(graph) {
+  from: "../segments/brake-run-segment.graph.tat",
+  imports: [brakeRunGraph],
+}
+
+brakeGateSystem := <node {
+  category: safetySystem,
+  type: brakeGateSystem,
+}>
+
+brakeGatesGraph := @seed(graph) {
+  node: [
+    brakeGateSystem,
+  ],
+  edge: [],
+  state: {
+    gate1Ready: true,
+    gate2Ready: true,
+    gate3Ready: true,
+    gate4Ready: true,
+    allGatesReady: true,
+    nextSegmentSafe: true,
+    nextSegmentAlmostSafe: false,
+  },
+  meta: {
+    label: BrakeGates,
+    sourceGraph: brakeRunGraph,
+  },
+  root: brakeGateSystem,
+}
+
+@export(graph) {
+  exports: [brakeGatesGraph],
+}

@@ -1,0 +1,43 @@
+MODULE ::: <pattern> {
+  id: generatedSegmentValidationModule,
+  access: public,
+  mode: readonly,
+}
+
+generatedSegmentValid(candidateSegment) = {
+  bind: {
+    hasDuration := @query(value) {
+      target: candidateSegment.expectedDuration,
+      key: greaterThan,
+      value: 0,
+    },
+
+    hasStructuralHealth := @query(value) {
+      target: candidateSegment.structuralHealth,
+      key: greaterThanOrEqual,
+      value: 0,
+    },
+
+    hasSafetyMargin := @query(value) {
+      target: candidateSegment.safetyMargin,
+      key: greaterThanOrEqual,
+      value: 0,
+    },
+
+    hasComfortHealth := @query(value) {
+      target: candidateSegment.comfortHealth,
+      key: greaterThanOrEqual,
+      value: 0,
+    },
+
+    hasReadinessHealth := @query(value) {
+      target: candidateSegment.readinessHealth,
+      key: greaterThanOrEqual,
+      value: 0,
+    },
+  }
+}
+
+@export(pattern) {
+  exports: [generatedSegmentValid],
+}

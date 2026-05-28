@@ -1,0 +1,34 @@
+MODULE ::: <pattern> {
+  id: safetyMarginModule,
+  access: public,
+  mode: readonly,
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-health-dimensions.graph.tat",
+  imports: [
+    structuralHealth,
+    safetyMargin,
+    flowHealth,
+    comfortHealth,
+    readinessHealth,
+  ],
+}
+
+safetyMarginScore(segmentGraph) = {
+  bind: {
+    score := @derive(value) {
+      segmentGraph.safetyMargin
+    },
+
+    isSafe := @query(value) {
+      target: score,
+      key: greaterThanOrEqual,
+      value: 80,
+    },
+  }
+}
+
+@export(pattern) {
+  exports: [safetyMarginScore],
+}

@@ -1,0 +1,50 @@
+MODULE ::: <graph>
+
+node1 := <node {
+  id: node1,
+}>
+
+node2 := <node {
+  id: node2,
+}>
+
+node3 := <node {
+  id: node3,
+}>
+
+edge1 := { node1 : connectsTo : node2 }
+edge2 := { node2 : connectsTo : node1 }
+
+graph1 := @seed(graph) {
+  node: [node1, node2, node3],
+  edge: [edge1, edge2],
+  state: {
+    node1.status: true,
+  },
+  meta: {},
+  root: node1,
+}
+
+@when(graph) {
+  target: graph1,
+  condition: @query(edge) {
+    from: node2,
+    relation: connectsTo,
+    to: node3
+  },
+  action: {
+    -> @update(edge) {
+      edge2.to = node1
+    }
+  },
+  fallback: {
+    -> @update(edge) {
+      edge2.to = node3
+    }
+  },
+}
+
+result := graph1
+  -> @update(state) {
+    node1.status = false
+  }

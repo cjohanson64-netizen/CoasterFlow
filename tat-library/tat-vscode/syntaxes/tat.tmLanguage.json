@@ -1,0 +1,297 @@
+{
+  "$schema": "./tmLanguage.schema.json",
+  "name": "TAT",
+  "scopeName": "source.tat",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#moduleDeclarations"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#directives"
+    },
+    {
+      "include": "#entityLiterals"
+    },
+    {
+      "include": "#semanticLabels"
+    },
+    {
+      "include": "#operators"
+    },
+    {
+      "include": "#keys"
+    },
+    {
+      "include": "#relationshipPunctuation"
+    },
+    {
+      "include": "#constants"
+    },
+    {
+      "include": "#numbers"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "name": "comment.line.double-slash.tat",
+          "match": "//.*$"
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "name": "string.quoted.double.tat",
+          "begin": "\"",
+          "end": "\"",
+          "patterns": [
+            {
+              "name": "constant.character.escape.tat",
+              "match": "\\\\(?:[\"\\\\/bfnrt]|u[0-9a-fA-F]{4})"
+            }
+          ]
+        },
+        {
+          "name": "string.quoted.single.tat",
+          "begin": "'",
+          "end": "'",
+          "patterns": [
+            {
+              "name": "constant.character.escape.tat",
+              "match": "\\\\(?:['\\\\/bfnrt]|u[0-9a-fA-F]{4})"
+            }
+          ]
+        }
+      ]
+    },
+    "directives": {
+      "patterns": [
+        {
+          "name": "keyword.control.directive.tat",
+          "match": "@(?:seed|query|derive|compute|graft|prune|update|action|apply|project|inject|repeat|traverse|match|select|weigh|import|export|who|what|where|when|why|how)\\b"
+        }
+      ]
+    },
+    "operators": {
+      "patterns": [
+        {
+          "name": "keyword.operator.binding.semantic.tat",
+          "match": ":="
+        },
+        {
+          "name": "keyword.operator.flow.execution.tat",
+          "match": "->"
+        },
+        {
+          "name": "keyword.operator.flow.injection.tat",
+          "match": "<-"
+        },
+        {
+          "name": "keyword.operator.flow.projection.tat",
+          "match": "<>"
+        },
+        {
+          "name": "keyword.operator.flow.gate.condition.tat",
+          "match": "\\?>"
+        },
+        {
+          "name": "keyword.operator.flow.gate.negation.tat",
+          "match": "!>"
+        },
+        {
+          "name": "keyword.operator.flow.gate.fallback.tat",
+          "match": ":>"
+        },
+        {
+          "name": "keyword.operator.module.relation.tat",
+          "match": ":::"
+        },
+        {
+          "name": "keyword.operator.boundary.contract.conditional.tat",
+          "match": "::/"
+        },
+        {
+          "name": "keyword.operator.graph.relation.tat",
+          "match": "::"
+        },
+        {
+          "name": "keyword.operator.boundary.declaration.tat",
+          "match": ":/"
+        },
+        {
+          "name": "keyword.operator.communication.surface.tat",
+          "match": "\\$/"
+        },
+        {
+          "name": "keyword.operator.communication.receive.tat",
+          "match": "\\.\\./"
+        },
+        {
+          "name": "keyword.operator.communication.emit.tat",
+          "match": "\\./"
+        },
+        {
+          "name": "keyword.operator.assignment.static.tat",
+          "match": "="
+        }
+      ]
+    },
+    "keys": {
+      "patterns": [
+        {
+          "name": "meta.object.key.tat",
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\b(?=\\s*:(?![=/>:]))",
+          "captures": {
+            "1": {
+              "name": "variable.other.property.tat"
+            }
+          }
+        }
+      ]
+    },
+    "entityLiterals": {
+      "patterns": [
+        {
+          "name": "meta.entity.literal.tat",
+          "begin": "(<)(node|context|hook|bridge)\\b",
+          "beginCaptures": {
+            "1": {
+              "name": "punctuation.definition.entity.begin.tat"
+            },
+            "2": {
+              "name": "storage.type.entity.tat"
+            }
+          },
+          "end": "(})(>)",
+          "endCaptures": {
+            "1": {
+              "name": "punctuation.section.braces.end.tat"
+            },
+            "2": {
+              "name": "punctuation.definition.entity.end.tat"
+            }
+          },
+          "patterns": [
+            {
+              "include": "#comments"
+            },
+            {
+              "include": "#strings"
+            },
+            {
+              "include": "#directives"
+            },
+            {
+              "include": "#operators"
+            },
+            {
+              "include": "#relationshipPunctuation"
+            },
+            {
+              "include": "#constants"
+            },
+            {
+              "include": "#numbers"
+            }
+          ]
+        }
+      ]
+    },
+    "semanticLabels": {
+      "patterns": [
+        {
+          "name": "meta.label.semantic.binding.tat",
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\b(?=\\s*:=)",
+          "captures": {
+            "1": {
+              "name": "entity.name.variable.binding.semantic.tat"
+            }
+          }
+        },
+        {
+          "name": "meta.label.semantic.boundary.tat",
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\b(?=\\s*:/)",
+          "captures": {
+            "1": {
+              "name": "entity.name.variable.boundary.semantic.tat"
+            }
+          }
+        },
+        {
+          "name": "meta.label.semantic.boundary-contract.tat",
+          "match": "\\b([A-Za-z_][A-Za-z0-9_]*)\\b(?=\\s*::/)",
+          "captures": {
+            "1": {
+              "name": "entity.name.variable.boundary.contract.tat"
+            }
+          }
+        }
+      ]
+    },
+    "relationshipPunctuation": {
+      "patterns": [
+        {
+          "name": "punctuation.section.braces.tat",
+          "match": "[{}]"
+        },
+        {
+          "name": "punctuation.separator.key-value.tat",
+          "match": ":(?![=/>:])"
+        }
+      ]
+    },
+    "constants": {
+      "patterns": [
+        {
+          "name": "constant.language.boolean.tat",
+          "match": "\\b(?:true|false)\\b"
+        },
+        {
+          "name": "constant.language.null.tat",
+          "match": "\\bnull\\b"
+        }
+      ]
+    },
+    "numbers": {
+      "patterns": [
+        {
+          "name": "constant.numeric.tat",
+          "match": "\\b-?(?:0|[1-9][0-9]*)(?:\\.[0-9]+)?\\b"
+        }
+      ]
+    },
+    "moduleDeclarations": {
+      "patterns": [
+        {
+          "name": "meta.module.declaration.tat",
+          "match": "\\b(MODULE)\\s*(:::)\\s*(<)(graph|network|pattern|projection|boundary)(>)",
+          "captures": {
+            "1": {
+              "name": "keyword.control.module.tat"
+            },
+            "2": {
+              "name": "keyword.operator.module.relation.tat"
+            },
+            "3": {
+              "name": "punctuation.definition.module-role.begin.tat"
+            },
+            "4": {
+              "name": "storage.type.module-role.tat"
+            },
+            "5": {
+              "name": "punctuation.definition.module-role.end.tat"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

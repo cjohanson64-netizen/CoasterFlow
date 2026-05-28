@@ -1,0 +1,231 @@
+MODULE ::: <network> {
+  id: coasterSafetyModule,
+  access: public,
+  mode: mutable,
+}
+
+@import(graph) {
+  from: "../segments/brake-run-segment.graph.tat",
+  imports: [brakeRunGraph],
+}
+
+@import(graph) {
+  from: "../segments/slide-segment.graph.tat",
+  imports: [slideGraph],
+}
+
+@import(boundary) {
+  from: "../boundaries/brake-run-boundary.boundary.tat",
+  imports: [brakeRunBoundary],
+}
+
+@import(boundary) {
+  from: "../boundaries/track-boundary.boundary.tat",
+  imports: [trackBoundary],
+}
+
+@import(pattern) {
+  from: "../safety/safety-invariants.pattern.tat",
+  imports: [
+    brakeGateInvariant,
+    cartRestZoneInvariant,
+  ],
+}
+
+@import(graph) {
+  from: "../safety/brake-gates.graph.tat",
+  imports: [brakeGatesGraph],
+}
+
+@import(graph) {
+  from: "../safety/rest-zones.graph.tat",
+  imports: [restZonesGraph],
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-channels.graph.tat",
+  imports: [
+    segmentStatus,
+    safetyRequest,
+    safetyClear,
+    safetyAlmostClear,
+    speedAdjustmentRequest,
+    speedAdjustmentGranted,
+    brakePointDecision,
+    maintenanceStarted,
+    maintenanceCompleted,
+    dispatchRequest,
+    dispatchGranted,
+    dispatchDenied,
+  ],
+}
+
+@import(graph) {
+  from: "../decisions/brake-run-decisions.graph.tat",
+  imports: [brakeRunDecisionsGraph],
+}
+
+@import(graph) {
+  from: "../decisions/gate-decisions.graph.tat",
+  imports: [gateDecisionsGraph],
+}
+
+safetyProtocol = {
+  channels: [
+    safetyRequest,
+    safetyClear,
+    safetyAlmostClear,
+    brakePointDecision,
+  ],
+}
+
+safetyContext := <context {
+  id: safetyContext,
+  type: safetyContext,
+}>
+
+safetyBridge := <bridge {
+  from: slideGraph,
+  to: brakeRunGraph,
+
+  context: safetyContext,
+
+  hooks: [
+    safetyRequest,
+    safetyClear,
+    safetyAlmostClear,
+    brakePointDecision,
+  ],
+
+  state: {
+    brakeZoneReady: true,
+  },
+
+  meta: {
+    label: SafetyBridge,
+  },
+}>
+
+coasterSafetyNetwork := @seed(network) {
+  graphs: [
+    slideGraph,
+    brakeRunGraph,
+    brakeRunDecisionsGraph,
+    gateDecisionsGraph,
+  ],
+
+  bridges: [
+    safetyBridge,
+  ],
+
+  contexts: [
+    safetyContext,
+  ],
+
+  hooks: [
+    safetyRequest,
+    safetyClear,
+    safetyAlmostClear,
+    brakePointDecision,
+  ],
+
+  state: {
+    nextSegmentSafe: true,
+    nextSegmentAlmostSafe: false,
+    maintenanceActive: false,
+    brakeZoneReady: true,
+  },
+
+  meta: {
+    label: CoasterSafety,
+  },
+
+  anchor: brakeRunGraph,
+}
+
+brakeGateSafety := brakeGateInvariant(brakeGatesGraph)
+
+restZoneSafety := cartRestZoneInvariant(restZonesGraph)
+
+trackBoundary ::/ brakeRunBoundary {
+  protocols: [
+    safetyProtocol,
+  ],
+
+  channels: [
+    safetyRequest,
+    safetyClear,
+    safetyAlmostClear,
+    brakePointDecision,
+  ],
+
+  condition: @query(state) {
+    target: coasterSafetyNetwork,
+    key: brakeZoneReady,
+    value: true,
+  },
+}
+
+safetyWeights := @weigh(node) {
+  target: stopAtBrakeGate,
+
+  options: [
+    stopAtBrakeGate,
+    inchForward,
+    maintainSpeed,
+  ],
+
+  factors: [
+    @derive(value) {
+      coasterSafetyNetwork.nextSegmentSafe
+    },
+
+    @derive(value) {
+      coasterSafetyNetwork.nextSegmentAlmostSafe
+    },
+
+    @derive(value) {
+      coasterSafetyNetwork.maintenanceActive
+    },
+  ],
+}
+
+selectedSafetyDecision := @select(node) {
+  from: safetyWeights,
+  orderBy: percentage,
+  limit: 1,
+}
+
+$/graph(slideGraph) ./ {
+  boundary: trackBoundary,
+
+  channel: safetyRequest,
+
+  payload: {
+    nextSegmentSafe: true,
+    nextSegmentAlmostSafe: false,
+    maintenanceActive: false,
+  },
+}
+
+$/graph(brakeRunGraph) ../ {
+  from: trackBoundary,
+
+  boundary: brakeRunBoundary,
+
+  channel: safetyRequest,
+
+  condition: @query(state) {
+    target: coasterSafetyNetwork,
+    key: nextSegmentSafe,
+    value: true,
+  },
+
+  action: safetyClear,
+}
+
+@export(network) {
+  exports: [
+    coasterSafetyNetwork,
+  ],
+}

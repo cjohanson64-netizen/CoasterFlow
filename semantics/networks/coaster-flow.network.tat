@@ -1,0 +1,215 @@
+MODULE ::: <network> {
+  id: coasterFlowModule,
+  access: public,
+  mode: mutable,
+}
+
+@import(graph) {
+  from: "../segments/slide-segment.graph.tat",
+  imports: [slideGraph],
+}
+
+@import(graph) {
+  from: "../segments/drop-segment.graph.tat",
+  imports: [dropGraph],
+}
+
+@import(boundary) {
+  from: "../boundaries/track-boundary.boundary.tat",
+  imports: [trackBoundary],
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-channels.graph.tat",
+  imports: [
+    segmentStatus,
+    safetyRequest,
+    safetyClear,
+    safetyAlmostClear,
+    speedAdjustmentRequest,
+    speedAdjustmentGranted,
+    brakePointDecision,
+    maintenanceStarted,
+    maintenanceCompleted,
+    dispatchRequest,
+    dispatchGranted,
+    dispatchDenied,
+  ],
+}
+
+@import(graph) {
+  from: "../timing/schedule-state.graph.tat",
+  imports: [scheduleStateGraph],
+}
+
+@import(graph) {
+  from: "../timing/timing-windows.graph.tat",
+  imports: [timingWindowsGraph],
+}
+
+@import(pattern) {
+  from: "../timing/decision-window.pattern.tat",
+  imports: [
+    decisionWindowReady,
+    exitGateDecisionReady,
+  ],
+}
+
+flowProtocol = {
+  channels: [
+    speedAdjustmentRequest,
+    speedAdjustmentGranted,
+    segmentStatus,
+  ],
+}
+
+@import(graph) {
+  from: "../decisions/speed-adjustment.graph.tat",
+  imports: [speedAdjustmentGraph],
+}
+
+@import(graph) {
+  from: "../decisions/intervention-weighing.graph.tat",
+  imports: [interventionGraph],
+}
+
+@import(graph) {
+  from: "../safety/exit-gates.graph.tat",
+  imports: [exitGatesGraph],
+}
+
+flowContext := <context {
+  id: flowContext,
+  type: pacingContext,
+}>
+
+slideToDropFlowBridge := <bridge {
+  from: slideGraph,
+  to: dropGraph,
+  context: flowContext,
+  hooks: [
+    speedAdjustmentRequest,
+    speedAdjustmentGranted,
+  ],
+  state: {
+    targetControlWindow: 12,
+  },
+  meta: {
+    label: SlideToDropFlow,
+  },
+}>
+
+coasterFlowNetwork := @seed(network) {
+  graphs: [
+    slideGraph,
+    dropGraph,
+    speedAdjustmentGraph,
+    interventionGraph,
+    exitGatesGraph,
+  ],
+
+  bridges: [
+    slideToDropFlowBridge,
+  ],
+
+  contexts: [
+    flowContext,
+  ],
+
+  hooks: [
+    speedAdjustmentRequest,
+    speedAdjustmentGranted,
+    segmentStatus,
+  ],
+
+  state: {
+    scheduleDelta: 0,
+    remainingTime: 6,
+    currentSpeed: 6,
+    targetDuration: 12,
+    flowHealthy: true,
+  },
+
+  meta: {
+    label: CoasterFlow,
+  },
+
+  anchor: slideGraph,
+}
+
+exitGateReadyCheck := exitGateDecisionReady(exitGatesGraph)
+
+flowDecisionWindow := decisionWindowReady(coasterFlowNetwork)
+
+flowExitGateWindow := exitGateDecisionReady(coasterFlowNetwork)
+
+trackBoundary ::/ trackBoundary {
+  protocols: [
+    flowProtocol,
+  ],
+
+  channels: [
+    speedAdjustmentRequest,
+    speedAdjustmentGranted,
+    segmentStatus,
+  ],
+
+  condition: @query(state) {
+    target: coasterFlowNetwork,
+    key: flowHealthy,
+    value: true,
+  },
+}
+
+flowWeights := @weigh(node) {
+  target: maintainSpeed,
+
+  options: [
+    maintainSpeed,
+    speedUp,
+    slowComfortably,
+  ],
+
+  factors: [
+    @derive(value) { coasterFlowNetwork.scheduleDelta },
+    @derive(value) { coasterFlowNetwork.remainingTime },
+    @derive(value) { coasterFlowNetwork.currentSpeed },
+  ],
+}
+
+selectedFlowDecision := @select(node) {
+  from: flowWeights,
+  orderBy: percentage,
+  limit: 1,
+}
+
+$/graph(slideGraph) ./ {
+  boundary: trackBoundary,
+  channel: speedAdjustmentRequest,
+
+  payload: {
+    scheduleDelta: 0,
+    remainingTime: 6,
+    currentSpeed: 6,
+  },
+}
+
+$/graph(dropGraph) ../ {
+  from: trackBoundary,
+  boundary: trackBoundary,
+  channel: speedAdjustmentRequest,
+
+  condition: @query(state) {
+    target: coasterFlowNetwork,
+    key: flowHealthy,
+    value: true,
+  },
+
+  action: speedAdjustmentGranted,
+}
+
+@export(network) {
+  exports: [
+    coasterFlowNetwork,
+  ],
+}

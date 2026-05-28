@@ -1,0 +1,58 @@
+{
+  "name": "tat-vscode",
+  "displayName": "TAT / TryAngleTree",
+  "description": "Syntax highlighting and validator-backed diagnostics for TAT v4 files.",
+  "version": "0.0.1",
+  "publisher": "tryangletree",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Programming Languages"
+  ],
+  "activationEvents": [
+    "onLanguage:tat"
+  ],
+  "main": "./out/tat-vscode/src/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "tat",
+        "aliases": [
+          "TAT",
+          "TryAngleTree"
+        ],
+        "extensions": [
+          ".tat"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "tat",
+        "scopeName": "source.tat",
+        "path": "./syntaxes/tat.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "TAT / TryAngleTree",
+      "properties": {
+        "tat.format.enable": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable conservative TAT document formatting."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p ."
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.8",
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.5.2"
+  }
+}

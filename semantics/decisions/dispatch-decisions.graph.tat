@@ -1,0 +1,35 @@
+MODULE ::: <graph> {
+  id: dispatchDecisionsModule,
+  access: public,
+  mode: mutable,
+}
+
+dispatchGrantedDecision := <node {
+  category: dispatchDecision,
+  type: dispatchGranted,
+}>
+
+dispatchDeniedDecision := <node {
+  category: dispatchDecision,
+  type: dispatchDenied,
+}>
+
+dispatchDecisionsGraph := @seed(graph) {
+  node: [
+    dispatchGrantedDecision,
+    dispatchDeniedDecision,
+  ],
+  edge: [],
+  state: {
+    stationReady: true,
+    liftAvailable: true,
+  },
+  meta: {
+    label: DispatchDecisions,
+  },
+  root: dispatchGrantedDecision,
+}
+
+@export(graph) {
+  exports: [dispatchDecisionsGraph],
+}

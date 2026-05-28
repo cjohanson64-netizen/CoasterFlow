@@ -1,0 +1,181 @@
+MODULE ::: <network> {
+  id: coasterLayoutModule,
+  access: public,
+  mode: readonly,
+}
+
+@import(graph) {
+  from: "../segments/station-segment.graph.tat",
+  imports: [stationGraph],
+}
+
+@import(graph) {
+  from: "../segments/lift-segment.graph.tat",
+  imports: [liftGraph],
+}
+
+@import(graph) {
+  from: "../segments/slide-segment.graph.tat",
+  imports: [slideGraph],
+}
+
+@import(graph) {
+  from: "../segments/drop-segment.graph.tat",
+  imports: [dropGraph],
+}
+
+@import(graph) {
+  from: "../segments/brake-run-segment.graph.tat",
+  imports: [brakeRunGraph],
+}
+
+@import(graph) {
+  from: "../timing/timing-windows.graph.tat",
+  imports: [timingWindowsGraph],
+}
+
+@import(pattern) {
+  from: "../timing/timing-equivalence.pattern.tat",
+  imports: [
+    timingEquivalent,
+    segmentChainDuration,
+  ],
+}
+
+@import(pattern) {
+  from: "../timing/segment-chaining.pattern.tat",
+  imports: [segmentCanChain],
+}
+
+stationToLiftBridge := <bridge {
+  from: stationGraph,
+  to: liftGraph,
+  context: stationToLiftContext,
+  hooks: [],
+  state: {
+    expectedDuration: 12,
+  },
+  meta: {
+    label: StationToLift,
+  },
+}>
+
+liftToSlideBridge := <bridge {
+  from: liftGraph,
+  to: slideGraph,
+  context: liftToSlideContext,
+  hooks: [],
+  state: {
+    expectedDuration: 12,
+  },
+  meta: {
+    label: LiftToSlide,
+  },
+}>
+
+slideToDropBridge := <bridge {
+  from: slideGraph,
+  to: dropGraph,
+  context: slideDropChainContext,
+  hooks: [],
+  state: {
+    expectedDuration: 6,
+    chained: true,
+  },
+  meta: {
+    label: SlideToDrop,
+  },
+}>
+
+dropToBrakeRunBridge := <bridge {
+  from: dropGraph,
+  to: brakeRunGraph,
+  context: slideDropChainContext,
+  hooks: [],
+  state: {
+    expectedDuration: 6,
+    completesChain: true,
+  },
+  meta: {
+    label: DropToBrakeRun,
+  },
+}>
+
+brakeRunToStationBridge := <bridge {
+  from: brakeRunGraph,
+  to: stationGraph,
+  context: brakeRunReturnContext,
+  hooks: [],
+  state: {
+    expectedDuration: 12,
+  },
+  meta: {
+    label: BrakeRunToStation,
+  },
+}>
+
+stationToLiftContext := <context {
+  id: stationToLiftContext,
+  type: layoutContext,
+}>
+
+liftToSlideContext := <context {
+  id: liftToSlideContext,
+  type: layoutContext,
+}>
+
+slideDropChainContext := <context {
+  id: slideDropChainContext,
+  type: timingChainContext,
+  expectedDuration: 12,
+}>
+
+brakeRunReturnContext := <context {
+  id: brakeRunReturnContext,
+  type: returnContext,
+}>
+
+coasterLayoutNetwork := @seed(network) {
+  graphs: [
+    stationGraph,
+    liftGraph,
+    slideGraph,
+    dropGraph,
+    brakeRunGraph,
+  ],
+  bridges: [
+    stationToLiftBridge,
+    liftToSlideBridge,
+    slideToDropBridge,
+    dropToBrakeRunBridge,
+    brakeRunToStationBridge,
+  ],
+  contexts: [
+    stationToLiftContext,
+    liftToSlideContext,
+    slideDropChainContext,
+    brakeRunReturnContext,
+  ],
+  hooks: [],
+  state: {
+    layoutReady: true,
+    activeCartCount: 1,
+    safeRestZoneCount: 5,
+    targetControlWindow: 12,
+  },
+  meta: {
+    label: CoasterLayout,
+    description: "SlideDropChain shares a 12 second control window before brake run",
+  },
+  anchor: stationGraph,
+}
+
+slideDropTiming := timingEquivalent(coasterLayoutNetwork, timingWindowsGraph)
+
+slideDropDuration := segmentChainDuration(coasterLayoutNetwork)
+
+slideDropChain := segmentCanChain(slideGraph, dropGraph, timingWindowsGraph)
+
+@export(network) {
+  exports: [coasterLayoutNetwork],
+}

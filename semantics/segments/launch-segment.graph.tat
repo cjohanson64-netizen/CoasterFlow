@@ -1,0 +1,75 @@
+MODULE ::: <graph> {
+  id: launchSegmentModule,
+  access: public,
+  mode: mutable,
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-elements.graph.tat",
+  imports: [
+    controlSegment,
+    rideElement,
+    exitGate,
+    restZone,
+    brakeGate,
+  ],
+}
+
+launchSegment := <node {
+  category: controlSegment,
+  type: launch,
+  expectedDuration: 6,
+  structuralHealth: 95,
+  safetyMargin: 88,
+  flowHealth: 94,
+  comfortHealth: 80,
+  readinessHealth: 93,
+}>
+
+launchElement := <node {
+  category: rideElement,
+  type: launch,
+  expectedDuration: 6,
+  intensity: 9,
+}>
+
+launchExitGate := <node {
+  category: gate,
+  type: exitGate,
+  mode: maintainSpeed,
+}>
+
+launchRestZone := <node {
+  category: safety,
+  type: restZone,
+  occupied: false,
+}>
+
+launchGraph := @seed(graph) {
+  node: [
+    launchSegment,
+    launchElement,
+    launchExitGate,
+    launchRestZone,
+  ],
+  edge: [
+    { launchSegment : contains : launchElement },
+    { launchSegment : hasExitGate : launchExitGate },
+    { launchSegment : hasRestZone : launchRestZone },
+  ],
+  state: {
+    trainProgress: 0,
+    currentSpeed: 9,
+    elapsedTime: 0,
+    targetDuration: 6,
+    segmentReady: true,
+  },
+  meta: {
+    label: Launch,
+  },
+  root: launchSegment,
+}
+
+@export(graph) {
+  exports: [launchGraph],
+}

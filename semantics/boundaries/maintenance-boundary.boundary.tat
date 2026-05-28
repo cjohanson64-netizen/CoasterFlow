@@ -1,0 +1,46 @@
+MODULE ::: <boundary> {
+  id: maintenanceBoundaryModule,
+  access: public,
+  mode: readonly,
+}
+
+@import(graph) {
+  from: "../safety/maintenance.graph.tat",
+  imports: [maintenanceGraph],
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-channels.graph.tat",
+  imports: [
+    segmentStatus,
+    safetyRequest,
+    safetyClear,
+    safetyAlmostClear,
+    speedAdjustmentRequest,
+    speedAdjustmentGranted,
+    brakePointDecision,
+    maintenanceStarted,
+    maintenanceCompleted,
+    dispatchRequest,
+    dispatchGranted,
+    dispatchDenied,
+  ],
+}
+
+maintenanceBoundary :/ {
+  networks: [],
+  graphs: [maintenanceGraph],
+  listens: [
+    maintenanceStarted,
+    safetyRequest,
+  ],
+  exposes: [
+    maintenanceCompleted,
+    safetyClear,
+    safetyAlmostClear,
+  ],
+}
+
+@export(boundary) {
+  exports: [maintenanceBoundary],
+}

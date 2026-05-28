@@ -1,0 +1,34 @@
+MODULE ::: <projection> {
+  id: segmentCardProjectionModule,
+  access: public,
+  mode: readonly,
+}
+
+@import(network) {
+  from: "../networks/coaster-layout.network.tat",
+  imports: [coasterLayoutNetwork],
+}
+
+segmentCardProjection := coasterLayoutNetwork <> @project(network) {
+  format: custom,
+  view: segmentCards,
+  include: [
+    graphs,
+    state,
+    meta,
+  ],
+  data: {
+    cardFields: [
+      segmentId,
+      label,
+      trainProgress,
+      currentSpeed,
+      targetDuration,
+      segmentReady,
+    ],
+  },
+}
+
+@export(projection) {
+  exports: [segmentCardProjection],
+}

@@ -1,0 +1,42 @@
+MODULE ::: <graph> {
+  id: speedAdjustmentModule,
+  access: public,
+  mode: mutable,
+}
+
+maintainSpeedDecision := <node {
+  category: decision,
+  type: maintainSpeed,
+}>
+
+speedUpDecision := <node {
+  category: decision,
+  type: speedUp,
+}>
+
+slowComfortablyDecision := <node {
+  category: decision,
+  type: slowComfortably,
+}>
+
+speedAdjustmentGraph := @seed(graph) {
+  node: [
+    maintainSpeedDecision,
+    speedUpDecision,
+    slowComfortablyDecision,
+  ],
+  edge: [],
+  state: {
+    currentSpeed: 6,
+    targetSpeed: 6,
+    scheduleDelta: 0,
+  },
+  meta: {
+    label: SpeedAdjustment,
+  },
+  root: maintainSpeedDecision,
+}
+
+@export(graph) {
+  exports: [speedAdjustmentGraph],
+}

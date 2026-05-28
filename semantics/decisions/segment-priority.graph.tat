@@ -1,0 +1,94 @@
+MODULE ::: <graph> {
+  id: segmentPriorityModule,
+  access: public,
+  mode: readonly,
+}
+
+@import(graph) {
+  from: "../segments/station-segment.graph.tat",
+  imports: [stationGraph],
+}
+
+@import(graph) {
+  from: "../segments/lift-segment.graph.tat",
+  imports: [liftGraph],
+}
+
+@import(graph) {
+  from: "../segments/loop-segment.graph.tat",
+  imports: [loopGraph],
+}
+
+@import(graph) {
+  from: "../segments/brake-run-segment.graph.tat",
+  imports: [brakeRunGraph],
+}
+
+@import(pattern) {
+  from: "../health/flow-health.pattern.tat",
+  imports: [flowHealthScore],
+}
+
+@import(pattern) {
+  from: "../health/safety-margin.pattern.tat",
+  imports: [safetyMarginScore],
+}
+
+@import(pattern) {
+  from: "../health/comfort-health.pattern.tat",
+  imports: [comfortHealthScore],
+}
+
+@import(pattern) {
+  from: "../health/readiness-health.pattern.tat",
+  imports: [readinessHealthScore],
+}
+
+flow := flowHealthScore(segmentPriorityGraph)
+safety := safetyMarginScore(segmentPriorityGraph)
+readiness := readinessHealthScore(segmentPriorityGraph)
+
+segmentPriorityRoot := <node {
+  category: orchestration,
+  type: segmentPriorityRoot,
+}>
+
+segmentPriorityGraph := @seed(graph) {
+  node: [
+    segmentPriorityRoot,
+    stationGraph,
+    liftGraph,
+    loopGraph,
+    brakeRunGraph,
+  ],
+  edge: [],
+  state: {
+    priorityReady: true,
+    flowHealth: 86,
+    safetyMargin: 95,
+    readinessHealth: 96,
+  },
+  meta: {
+    label: SegmentPriority,
+  },
+  root: segmentPriorityRoot,
+}
+
+rankedSegments := @weigh(graph) {
+  target: stationGraph,
+  options: [
+    stationGraph,
+    liftGraph,
+    loopGraph,
+    brakeRunGraph,
+  ],
+  factors: [
+    @derive(value) { segmentPriorityGraph.flowHealth * 0.35 },
+    @derive(value) { segmentPriorityGraph.safetyMargin * 0.40 },
+    @derive(value) { segmentPriorityGraph.readinessHealth * 0.25 },
+  ],
+}
+
+@export(graph) {
+  exports: [segmentPriorityGraph],
+}

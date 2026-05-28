@@ -1,0 +1,31 @@
+MODULE ::: <pattern> {
+  id: segmentChainingModule,
+  access: public,
+  mode: readonly,
+}
+
+segmentCanChain(firstSegment, secondSegment, targetWindow) = {
+  bind: {
+    firstDuration := @query(state) {
+      target: firstSegment,
+      key: targetDuration,
+      value: 6,
+    },
+
+    secondDuration := @query(state) {
+      target: secondSegment,
+      key: targetDuration,
+      value: 6,
+    },
+
+    targetDuration := @query(state) {
+      target: targetWindow,
+      key: targetControlWindow,
+      value: 12,
+    },
+  }
+}
+
+@export(pattern) {
+  exports: [segmentCanChain],
+}

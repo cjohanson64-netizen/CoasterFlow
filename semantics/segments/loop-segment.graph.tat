@@ -1,0 +1,75 @@
+MODULE ::: <graph> {
+  id: loopSegmentModule,
+  access: public,
+  mode: mutable,
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-elements.graph.tat",
+  imports: [
+    controlSegment,
+    rideElement,
+    exitGate,
+    restZone,
+    brakeGate,
+  ],
+}
+
+loopSegment := <node {
+  category: controlSegment,
+  type: loop,
+  expectedDuration: 12,
+  structuralHealth: 98,
+  safetyMargin: 92,
+  flowHealth: 88,
+  comfortHealth: 86,
+  readinessHealth: 95,
+}>
+
+loopElement := <node {
+  category: rideElement,
+  type: loop,
+  expectedDuration: 12,
+  intensity: 8,
+}>
+
+loopExitGate := <node {
+  category: gate,
+  type: exitGate,
+  mode: maintainSpeed,
+}>
+
+loopRestZone := <node {
+  category: safety,
+  type: restZone,
+  occupied: false,
+}>
+
+loopGraph := @seed(graph) {
+  node: [
+    loopSegment,
+    loopElement,
+    loopExitGate,
+    loopRestZone,
+  ],
+  edge: [
+    { loopSegment : contains : loopElement },
+    { loopSegment : hasExitGate : loopExitGate },
+    { loopSegment : hasRestZone : loopRestZone },
+  ],
+  state: {
+    trainProgress: 0,
+    currentSpeed: 8,
+    elapsedTime: 0,
+    targetDuration: 12,
+    segmentReady: true,
+  },
+  meta: {
+    label: Loop,
+  },
+  root: loopSegment,
+}
+
+@export(graph) {
+  exports: [loopGraph],
+}

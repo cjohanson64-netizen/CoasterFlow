@@ -1,0 +1,67 @@
+MODULE ::: <projection> {
+  id: decisionTraceProjectionModule,
+  access: public,
+  mode: readonly,
+}
+
+@import(network) {
+  from: "../networks/coaster-runtime.network.tat",
+  imports: [
+    coasterFlowNetwork,
+    coasterSafetyNetwork,
+    coasterMaintenanceNetwork,
+  ],
+}
+
+flowDecisionTrace := coasterFlowNetwork <> @project(network) {
+  format: custom,
+  view: decisionTrace,
+  include: [
+    state,
+    hooks,
+    history,
+    meta,
+  ],
+  data: {
+    decisionLayer: flow,
+    question: "How should the train pace itself?",
+  },
+}
+
+safetyDecisionTrace := coasterSafetyNetwork <> @project(network) {
+  format: custom,
+  view: decisionTrace,
+  include: [
+    state,
+    hooks,
+    history,
+    meta,
+  ],
+  data: {
+    decisionLayer: safety,
+    question: "Is the train allowed to continue?",
+  },
+}
+
+maintenanceDecisionTrace := coasterMaintenanceNetwork <> @project(network) {
+  format: custom,
+  view: decisionTrace,
+  include: [
+    state,
+    hooks,
+    history,
+    meta,
+  ],
+  data: {
+    decisionLayer: maintenance,
+    question: "Is maintenance controlling release?",
+  },
+}
+
+@export(projection) {
+  exports: [
+    flowDecisionTrace,
+    safetyDecisionTrace,
+    maintenanceDecisionTrace,
+  ],
+}

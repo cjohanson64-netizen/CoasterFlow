@@ -1,0 +1,440 @@
+MODULE ::: <graph>
+
+// semantic-rules-visual-test.tat
+// Purpose: visually test semantic diagnostics 1–14 in the TAT VS Code extension.
+
+// -----------------------------------------------------------------------------
+// Shared node declarations
+// -----------------------------------------------------------------------------
+
+hero := <node {
+  id: hero,
+  label: "Hero",
+  kind: character,
+  state: {
+    hp: 100,
+  },
+  meta: {
+    role: player,
+  },
+}>
+
+goblin := <node {
+  id: goblin,
+  label: "Goblin",
+  kind: enemy,
+  state: {
+    hp: 30,
+  },
+  meta: {
+    role: enemy,
+  },
+}>
+
+villager := <node {
+  id: villager,
+  label: "Villager",
+  kind: npc,
+  state: {
+    mood: calm,
+  },
+}>
+
+isolatedCrystal := <node {
+  id: isolatedCrystal,
+  label: "Isolated Crystal",
+  kind: artifact,
+  state: {
+    charged: true,
+  },
+}>
+
+unusedNode := {
+    id: unusedNode,
+    label: "Unused Node",
+    kind: testNode,
+}
+
+missingFromGraph := <node {
+  id: missingFromGraph,
+  label: "Declared but not seeded in ruleOneGraph",
+  kind: testNode,
+}>
+
+ghost := <node {
+  id: ghost,
+  label: "Ghost",
+  kind: spirit,
+}>
+
+phantom := <node {
+  id: phantom,
+  label: "Phantom",
+  kind: spirit,
+}>
+
+unmetaTarget := <node {
+  id: unmetaTarget,
+  label: "No Meta Target",
+  kind: testNode,
+  state: {
+    active: true,
+  },
+}>
+
+projectionNode := <node {
+  id: projectionNode,
+  label: "Projection Node",
+  kind: testNode,
+}>
+
+// -----------------------------------------------------------------------------
+// Edge declarations
+// -----------------------------------------------------------------------------
+
+heroAttacksGoblin := { hero : attacks : goblin }
+
+// Rule 1 edge: this edge is seeded later, but one participant is not seeded
+// in that graph.
+edgeWithMissingParticipant := { hero : pointsTo : missingFromGraph }
+
+// Rule 2 edge: declared but never seeded or grafted.
+// EXPECT GREY: edge declaration label should be greyed out.
+unusedDeclaredEdge := { hero : ignores : goblin }
+
+// -----------------------------------------------------------------------------
+// Main valid graph
+// -----------------------------------------------------------------------------
+
+mainGraph := @seed(graph) {
+  node: [
+    hero,
+    goblin,
+    villager,
+    isolatedCrystal,
+    unmetaTarget,
+    projectionNode,
+  ],
+  edge: [
+    heroAttacksGoblin,
+  ],
+  state: {
+    hero.hp: 100,
+    goblin.hp: 30,
+    villager.mood: calm,
+    isolatedCrystal.charged: true,
+    unmetaTarget.active: true,
+  },
+  meta: {
+    hero.role: player,
+    goblin.role: enemy,
+  },
+  root: hero,
+}
+
+// -----------------------------------------------------------------------------
+// Rule 1 — Seeded edge references nodes not seeded in graph
+// RED expected
+// -----------------------------------------------------------------------------
+
+ruleOneGraph := @seed(graph) {
+  node: [
+    hero,
+  ],
+  edge: [
+    edgeWithMissingParticipant,
+  ],
+  state: {
+    hero.hp: 100,
+  },
+  meta: {
+    hero.role: player,
+  },
+  root: hero,
+}
+
+// EXPECT RED:
+// Edge "edgeWithMissingParticipant" references node "missingFromGraph",
+// but "missingFromGraph" is not seeded in graph "ruleOneGraph".
+
+// -----------------------------------------------------------------------------
+// Rule 3 — Seeded node has state/meta but no edge participation
+// GREY expected
+// -----------------------------------------------------------------------------
+
+isolatedGraph := @seed(graph) {
+  node: [
+    isolatedCrystal,
+  ],
+  state: {
+    isolatedCrystal.charged: true,
+  },
+  root: isolatedCrystal,
+}
+
+// EXPECT GREY:
+// isolatedCrystal is seeded and has state, so it is not inert,
+// but it has no edge participation.
+
+// -----------------------------------------------------------------------------
+// Rule 4 — State path read or updated but never initialized
+// RED expected
+// -----------------------------------------------------------------------------
+
+villagerManaCheck := @query(state) {
+  target: villager,
+  key: mana,
+  value: > 0,
+}
+
+// EXPECT RED:
+// State "villager.mana" is read but was never initialized.
+
+// -----------------------------------------------------------------------------
+// Rule 5 — Meta key queried but never declared
+// RED expected
+// -----------------------------------------------------------------------------
+
+unmetaTargetRoleCheck := @query(meta) {
+  target: unmetaTarget,
+  key: role,
+  value: guide,
+}
+
+// EXPECT RED:
+// Meta "unmetaTarget.role" is queried but was never declared.
+
+// -----------------------------------------------------------------------------
+// Rule 6 — Declared action never invoked or exposed
+// GREY expected
+// -----------------------------------------------------------------------------
+
+unusedAction := @action(graph) {
+  -> @update(state) {
+    goblin.hp = 20
+  }
+}
+
+// EXPECT GREY:
+// Action "unusedAction" is declared but never invoked or exposed.
+
+// -----------------------------------------------------------------------------
+// Rule 7 — Action mutates target not seeded
+// RED expected
+// -----------------------------------------------------------------------------
+
+mutateUnseededGhost := @action(graph) {
+  -> @update(state) {
+    ghost.hp = 0
+  }
+}
+
+// EXPECT RED:
+// Action mutates "ghost", but "ghost" is not seeded in any graph.
+
+// -----------------------------------------------------------------------------
+// Rule 8 — Query references target not seeded in graph
+// RED expected
+// -----------------------------------------------------------------------------
+
+phantomHpCheck := @query(state) {
+  target: phantom,
+  key: hp,
+  value: > 0,
+}
+
+// EXPECT RED:
+// Query references "phantom", but "phantom" is not present in the graph.
+
+// -----------------------------------------------------------------------------
+// Rule 9 and 10 — Boundary channel connection hints
+// GREY expected
+// -----------------------------------------------------------------------------
+
+performanceGraph := @seed(graph) {
+  node: [
+    hero,
+  ],
+  state: {
+    hero.hp: 100,
+  },
+  root: hero,
+}
+
+feedbackGraph := @seed(graph) {
+  node: [
+    villager,
+  ],
+  state: {
+    villager.mood: calm,
+  },
+  root: villager,
+}
+
+// Rule 9: exposes channel no one receives.
+// EXPECT GREY on unreceivedChannel.
+musicBoundary :/ {
+  networks: [],
+  graphs: [
+    performanceGraph,
+  ],
+  exposes: [
+    unreceivedChannel,
+  ],
+  listens: [],
+}
+
+// Rule 10: listens to channel nobody exposes.
+// EXPECT GREY on unfedChannel.
+feedbackBoundary :/ {
+  networks: [],
+  graphs: [
+    feedbackGraph,
+  ],
+  exposes: [],
+  listens: [
+    unfedChannel,
+  ],
+}
+
+// This receiver is for a different channel and should not satisfy unreceivedChannel.
+$/graph(feedbackGraph)
+  ../someOtherChannel {
+    from: musicBoundary,
+    boundary: feedbackBoundary,
+    action: unusedAction,
+  }
+
+// -----------------------------------------------------------------------------
+// Rule 11 — Imported symbol is not exported by source file
+// RED expected
+// -----------------------------------------------------------------------------
+
+brokenImport := @import(node) {
+  from: "./missing-skills.tat",
+  imports: [
+    fireball,
+  ],
+}
+
+// EXPECT RED:
+// Import source "./missing-skills.tat" could not be resolved.
+// Or, if you create the file but omit fireball from its exports:
+// Imported symbol "fireball" is not exported by "./missing-skills.tat".
+
+// -----------------------------------------------------------------------------
+// Rule 12 — Exported symbol never imported anywhere
+// GREY expected
+// -----------------------------------------------------------------------------
+
+@export(graph) {
+  exports: [
+    exportedButUnusedGraph,
+  ],
+}
+
+exportedButUnusedGraph := @seed(graph) {
+  node: [
+    hero,
+    goblin,
+  ],
+  edge: [
+    heroAttacksGoblin,
+  ],
+  state: {
+    hero.hp: 100,
+    goblin.hp: 30,
+  },
+  root: hero,
+}
+
+// EXPECT GREY:
+// Exported symbol "exportedButUnusedGraph" is not imported anywhere
+// in the workspace.
+
+// -----------------------------------------------------------------------------
+// Rule 13 — Projection source missing or wrong kind
+// RED expected
+// -----------------------------------------------------------------------------
+
+missingSourceProjection := missingGraph
+  <> @project(graph) {
+    format: topology,
+  }
+
+// EXPECT RED:
+// Projection source "missingGraph" is not declared.
+
+wrongKindProjection := projectionNode
+  <> @project(graph) {
+    format: topology,
+  }
+
+// EXPECT RED:
+// Projection source "projectionNode" is a node, but @project(graph)
+// expects a graph-like source.
+
+// -----------------------------------------------------------------------------
+// Rule 14 — Derived value never used
+// GREY expected
+// -----------------------------------------------------------------------------
+
+unusedDamageAmount := @derive(value) {
+  target: goblin,
+  formula: max(goblin.hp - 10, 0),
+}
+
+// EXPECT GREY:
+// Derived value "unusedDamageAmount" is never used.
+
+// -----------------------------------------------------------------------------
+// Control examples that should NOT trigger some rules
+// -----------------------------------------------------------------------------
+
+usedDamageAmount := @derive(value) {
+  target: goblin,
+  formula: max(goblin.hp - 5, 0),
+}
+
+usedAction := @action(graph) {
+  -> @update(state) {
+    goblin.hp = usedDamageAmount
+  }
+}
+
+actionResult := mainGraph
+  -> usedAction(mainGraph)
+
+validProjection := mainGraph
+  <> @project(graph) {
+    format: topology,
+  }
+
+connectedBoundaryA :/ {
+  networks: [],
+  graphs: [
+    performanceGraph,
+  ],
+  exposes: [
+    connectedChannel,
+  ],
+  listens: [],
+}
+
+connectedBoundaryB :/ {
+  networks: [],
+  graphs: [
+    feedbackGraph,
+  ],
+  exposes: [],
+  listens: [
+    connectedChannel,
+  ],
+}
+
+$/graph(feedbackGraph)
+  ../connectedChannel {
+    from: connectedBoundaryA,
+    boundary: connectedBoundaryB,
+    action: usedAction,
+  }

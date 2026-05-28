@@ -1,0 +1,145 @@
+MODULE ::: <network> {
+  id: coasterDispatchModule,
+  access: public,
+  mode: mutable,
+}
+
+@import(graph) {
+  from: "../segments/station-segment.graph.tat",
+  imports: [stationGraph],
+}
+
+@import(graph) {
+  from: "../segments/lift-segment.graph.tat",
+  imports: [liftGraph],
+}
+
+@import(boundary) {
+  from: "../boundaries/station-boundary.boundary.tat",
+  imports: [stationBoundary],
+}
+
+@import(boundary) {
+  from: "../boundaries/lift-boundary.boundary.tat",
+  imports: [liftBoundary],
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-channels.graph.tat",
+  imports: [
+    segmentStatus,
+    safetyRequest,
+    safetyClear,
+    safetyAlmostClear,
+    speedAdjustmentRequest,
+    speedAdjustmentGranted,
+    brakePointDecision,
+    maintenanceStarted,
+    maintenanceCompleted,
+    dispatchRequest,
+    dispatchGranted,
+    dispatchDenied,
+  ],
+}
+
+@import(graph) {
+  from: "../decisions/dispatch-decisions.graph.tat",
+  imports: [dispatchDecisionsGraph],
+}
+
+dispatchProtocol = {
+  channels: [
+    dispatchRequest,
+    dispatchGranted,
+    dispatchDenied,
+  ],
+}
+
+dispatchBridge := <bridge {
+  from: stationGraph,
+  to: liftGraph,
+  context: dispatchContext,
+  hooks: [
+    dispatchRequest,
+    dispatchGranted,
+    dispatchDenied,
+  ],
+  state: {
+    dispatchReady: true,
+  },
+  meta: {
+    label: DispatchBridge,
+  },
+}>
+
+dispatchContext := <context {
+  id: dispatchContext,
+  type: dispatchContext,
+}>
+
+coasterDispatchNetwork := @seed(network) {
+  graphs: [
+    stationGraph,
+    liftGraph,
+    dispatchDecisionsGraph,
+  ],
+  bridges: [
+    dispatchBridge,
+  ],
+  contexts: [
+    dispatchContext,
+  ],
+  hooks: [
+    dispatchRequest,
+    dispatchGranted,
+    dispatchDenied,
+  ],
+  state: {
+    stationReady: true,
+    liftAvailable: true,
+    dispatchAllowed: true,
+  },
+  meta: {
+    label: CoasterDispatch,
+  },
+  anchor: stationGraph,
+}
+
+stationBoundary ::/ liftBoundary {
+  protocols: [dispatchProtocol],
+  channels: [
+    dispatchRequest,
+    dispatchGranted,
+    dispatchDenied,
+  ],
+  condition: @query(state) {
+    target: coasterDispatchNetwork,
+    key: dispatchAllowed,
+    value: true,
+  },
+}
+
+$/graph(stationGraph) ./ {
+  boundary: stationBoundary,
+  channel: dispatchRequest,
+  payload: {
+    train: trainA,
+    requestedAt: 1,
+  },
+}
+
+$/graph(liftGraph) ../ {
+  from: stationBoundary,
+  boundary: liftBoundary,
+  channel: dispatchRequest,
+  condition: @query(state) {
+    target: coasterDispatchNetwork,
+    key: liftAvailable,
+    value: true,
+  },
+  action: dispatchGranted,
+}
+
+@export(network) {
+  exports: [coasterDispatchNetwork],
+}

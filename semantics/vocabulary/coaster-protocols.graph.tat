@@ -1,0 +1,53 @@
+MODULE ::: <graph> {
+  id: coasterProtocolsModule,
+  access: public,
+  mode: readonly,
+}
+
+dispatchProtocol := <node {
+  category: protocol,
+  type: dispatchProtocol,
+}>
+
+safetyProtocol := <node {
+  category: protocol,
+  type: safetyProtocol,
+}>
+
+maintenanceProtocol := <node {
+  category: protocol,
+  type: maintenanceProtocol,
+}>
+
+timingProtocol := <node {
+  category: protocol,
+  type: timingProtocol,
+}>
+
+protocolsGraph := @seed(graph) {
+  node: [
+    dispatchProtocol,
+    safetyProtocol,
+    maintenanceProtocol,
+    timingProtocol,
+  ],
+  edge: [],
+  state: {},
+  meta: {
+    purpose: coasterProtocolVocabulary,
+  },
+  root: dispatchProtocol,
+}
+
+@export(graph) {
+  exports: [protocolsGraph],
+}
+
+@export(node) {
+  exports: [
+    dispatchProtocol,
+    safetyProtocol,
+    maintenanceProtocol,
+    timingProtocol,
+  ],
+}

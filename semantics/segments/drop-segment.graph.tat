@@ -1,0 +1,75 @@
+MODULE ::: <graph> {
+  id: dropSegmentModule,
+  access: public,
+  mode: mutable,
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-elements.graph.tat",
+  imports: [
+    controlSegment,
+    rideElement,
+    exitGate,
+    restZone,
+    brakeGate,
+  ],
+}
+
+dropSegment := <node {
+  category: controlSegment,
+  type: drop,
+  expectedDuration: 6,
+  structuralHealth: 97,
+  safetyMargin: 90,
+  flowHealth: 88,
+  comfortHealth: 84,
+  readinessHealth: 95,
+}>
+
+dropElement := <node {
+  category: rideElement,
+  type: drop,
+  expectedDuration: 6,
+  intensity: 8,
+}>
+
+dropExitGate := <node {
+  category: gate,
+  type: exitGate,
+  mode: maintainSpeed,
+}>
+
+dropRestZone := <node {
+  category: safety,
+  type: restZone,
+  occupied: false,
+}>
+
+dropGraph := @seed(graph) {
+  node: [
+    dropSegment,
+    dropElement,
+    dropExitGate,
+    dropRestZone,
+  ],
+  edge: [
+    { dropSegment : contains : dropElement },
+    { dropSegment : hasExitGate : dropExitGate },
+    { dropSegment : hasRestZone : dropRestZone },
+  ],
+  state: {
+    trainProgress: 0,
+    currentSpeed: 8,
+    elapsedTime: 0,
+    targetDuration: 6,
+    segmentReady: true,
+  },
+  meta: {
+    label: Drop,
+  },
+  root: dropSegment,
+}
+
+@export(graph) {
+  exports: [dropGraph],
+}

@@ -1,0 +1,85 @@
+MODULE ::: <network> {
+  id: coasterRuntimeModule,
+  access: public,
+  mode: mutable,
+}
+
+@import(network) {
+  from: "./coaster-layout.network.tat",
+  imports: [coasterLayoutNetwork],
+}
+
+@import(network) {
+  from: "./coaster-dispatch.network.tat",
+  imports: [coasterDispatchNetwork],
+}
+
+@import(network) {
+  from: "./coaster-flow.network.tat",
+  imports: [coasterFlowNetwork],
+}
+
+@import(network) {
+  from: "./coaster-safety.network.tat",
+  imports: [coasterSafetyNetwork],
+}
+
+@import(network) {
+  from: "./coaster-maintenance.network.tat",
+  imports: [coasterMaintenanceNetwork],
+}
+
+@import(graph) {
+  from: "../decisions/segment-priority.graph.tat",
+  imports: [segmentPriorityGraph],
+}
+
+@import(graph) {
+  from: "../generation/custom-segment-generator.graph.tat",
+  imports: [generatedSegmentGraph],
+}
+
+@import(pattern) {
+  from: "../generation/custom-segment-rules.pattern.tat",
+  imports: [customSegmentRules],
+}
+
+@import(pattern) {
+  from: "../generation/generated-segment-validation.pattern.tat",
+  imports: [generatedSegmentValid],
+}
+
+runtimeSummary := <node {
+  category: runtimeSummary,
+  type: coasterRuntimeSummary,
+  priorityStack: "Safety > Maintenance > Flow > Comfort",
+  status: ready,
+}>
+
+customRules := customSegmentRules(generatedSegmentGraph)
+
+customValidation := generatedSegmentValid(generatedSegmentGraph)
+
+@export(network) {
+  exports: [
+    coasterLayoutNetwork,
+    coasterDispatchNetwork,
+    coasterFlowNetwork,
+    coasterSafetyNetwork,
+    coasterMaintenanceNetwork,
+  ],
+}
+
+@export(graph) {
+  exports: [
+    segmentPriorityGraph,
+    generatedSegmentGraph,
+  ],
+}
+
+@export(node) {
+  exports: [
+    runtimeSummary,
+  ],
+}
+

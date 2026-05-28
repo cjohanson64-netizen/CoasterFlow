@@ -1,0 +1,26 @@
+MODULE ::: <graph>
+
+usedNode := <node { id: usedNode, label: "Used" }>
+unusedNode := <node { id: unusedNode, label: "Unused" }>
+
+usedImport := @import(node) {
+  from: "module.tat",
+  imports: [externalUsed],
+}
+
+unusedImport := @import(node) {
+  from: "module.tat",
+  imports: [externalUnused],
+}
+
+edge1 := { usedNode : visits : externalUsed }
+
+graph1 := @seed(graph) {
+  node: [usedNode],
+  edge: [edge1],
+  root: usedNode,
+}
+
+query1 := @query(node) {
+  target: usedImport,
+}

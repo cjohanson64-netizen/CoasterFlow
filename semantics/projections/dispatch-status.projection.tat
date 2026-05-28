@@ -1,0 +1,26 @@
+MODULE ::: <projection> {
+  id: dispatchStatusProjectionModule,
+  access: public,
+  mode: readonly,
+}
+
+@import(graph) {
+  from: "../decisions/dispatch-meaning.graph.tat",
+  imports: [
+    dispatchMeaningGraph,
+  ],
+}
+
+dispatchStatusProjection := dispatchMeaningGraph <> @project(graph) {
+  format: custom,
+  data: {
+    state: state,
+    meta: meta,
+  },
+}
+
+@export(projection) {
+  exports: [
+    dispatchStatusProjection,
+  ],
+}

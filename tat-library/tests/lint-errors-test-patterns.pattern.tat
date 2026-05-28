@@ -1,0 +1,443 @@
+MODULE ::: <pattern>
+
+// pattern-lint-error-test.tat
+// Purpose: visually test pattern diagnostics in the TAT VS Code extension.
+
+// -----------------------------------------------------------------------------
+// Shared declarations
+// -----------------------------------------------------------------------------
+
+hero := <node {
+  id: hero,
+  label: "Hero",
+  kind: character,
+  state: {
+    hp: 100,
+    skillPoints: 2,
+  },
+  meta: {
+    role: player,
+  },
+}>
+
+fireball := <node {
+  id: fireball,
+  label: "Fireball",
+  kind: skill,
+  state: {
+    unlocked: false,
+  },
+  meta: {
+    kind: skill,
+    element: fire,
+  },
+}>
+
+iceShard := <node {
+  id: iceShard,
+  label: "Ice Shard",
+  kind: skill,
+  state: {
+    unlocked: false,
+  },
+  meta: {
+    kind: skill,
+    element: ice,
+  },
+}>
+
+heroToFireball := { hero : canUnlock : fireball }
+heroToIceShard := { hero : canUnlock : iceShard }
+
+skillGraph := @seed(graph) {
+  node: [
+    hero,
+    fireball,
+    iceShard,
+  ],
+  edge: [
+    heroToFireball,
+    heroToIceShard,
+  ],
+  state: {
+    hero.hp: 100,
+    hero.skillPoints: 2,
+    fireball.unlocked: false,
+    iceShard.unlocked: false,
+  },
+  meta: {
+    hero.role: player,
+    fireball.kind: skill,
+    fireball.element: fire,
+    iceShard.kind: skill,
+    iceShard.element: ice,
+  },
+  root: hero,
+}
+
+// -----------------------------------------------------------------------------
+// Control pattern — valid pattern that should mostly not complain
+// -----------------------------------------------------------------------------
+
+skillStatus(actor, skill) = {
+  bind: {
+    learned := @query(state) {
+      target: skill,
+      key: unlocked,
+      value: true,
+    },
+
+    unlockable := @query(edge) {
+      from: actor,
+      relation: canUnlock,
+      to: skill,
+    },
+
+    displayMeta := @select(meta) {
+      from: skillGraph,
+      where: {
+        target: skill,
+      },
+      orderBy: key,
+      limit: 10,
+    },
+  }
+}
+
+fireballStatus := skillStatus(hero, fireball)
+canShowFireballUnlock := fireballStatus.unlockable
+
+// EXPECT NO RED:
+// skill.unlocked should NOT trigger a concrete uninitialized-state error,
+// because skill is a pattern parameter.
+
+// -----------------------------------------------------------------------------
+// Pass 0 — Pattern requires at least one parameter
+// RED expected from validator
+// -----------------------------------------------------------------------------
+
+emptyPattern() = {
+  bind: {
+    emptyResult := @query(state) {
+      target: hero,
+      key: hp,
+      value: 100,
+    },
+  }
+}
+
+// EXPECT RED:
+// pattern "emptyPattern" requires at least one parameter.
+
+// -----------------------------------------------------------------------------
+// Core pattern rule — parameter declared but never referenced
+// GREY expected
+// -----------------------------------------------------------------------------
+
+unusedParameterPattern(actor, unusedSkill) = {
+  bind: {
+    actorHealth := @query(state) {
+      target: actor,
+      key: hp,
+      value: 100,
+    },
+  }
+}
+
+unusedParameterResult := unusedParameterPattern(hero, fireball)
+useUnusedParameterResult := unusedParameterResult.actorHealth
+
+// EXPECT GREY:
+// Parameter "unusedSkill" is declared but never referenced in the pattern body.
+
+// -----------------------------------------------------------------------------
+// Core pattern rule — body references undeclared parameter/local symbol
+// RED expected
+// -----------------------------------------------------------------------------
+
+undeclaredParameterReference(actor) = {
+  bind: {
+    badReference := @query(state) {
+      target: missingSkill,
+      key: unlocked,
+      value: true,
+    },
+  }
+}
+
+undeclaredReferenceResult := undeclaredParameterReference(hero)
+useUndeclaredReferenceResult := undeclaredReferenceResult.badReference
+
+// EXPECT RED:
+// Pattern body references "missingSkill", but it is not declared as a parameter,
+// local binding, or known outer symbol.
+
+// -----------------------------------------------------------------------------
+// Core pattern rule — pattern declared but never called
+// GREY expected
+// -----------------------------------------------------------------------------
+
+neverCalledPattern(actor, skill) = {
+  bind: {
+    learned := @query(state) {
+      target: skill,
+      key: unlocked,
+      value: true,
+    },
+  }
+}
+
+// EXPECT GREY:
+// Pattern "neverCalledPattern" is declared but never called.
+
+// -----------------------------------------------------------------------------
+// Core pattern rule — pattern called but never declared
+// RED expected
+// -----------------------------------------------------------------------------
+
+missingPatternCall := notDeclaredPattern(hero, fireball)
+
+// EXPECT RED:
+// Pattern "notDeclaredPattern" is called but never declared.
+
+// -----------------------------------------------------------------------------
+// Pattern rule 1 — arity mismatch
+// RED expected
+// -----------------------------------------------------------------------------
+
+arityPattern(actor, skill) = {
+  bind: {
+    unlockable := @query(edge) {
+      from: actor,
+      relation: canUnlock,
+      to: skill,
+    },
+  }
+}
+
+tooFewArgs := arityPattern(hero)
+tooManyArgs := arityPattern(hero, fireball, iceShard)
+
+// EXPECT RED:
+// Pattern "arityPattern" expects 2 arguments but received 1.
+// Pattern "arityPattern" expects 2 arguments but received 3.
+
+// -----------------------------------------------------------------------------
+// Pattern rule 2 — duplicate pattern parameter name
+// RED expected
+// -----------------------------------------------------------------------------
+
+duplicateParameterPattern(actor, actor) = {
+  bind: {
+    actorHealth := @query(state) {
+      target: actor,
+      key: hp,
+      value: 100,
+    },
+  }
+}
+
+// EXPECT RED:
+// Pattern "duplicateParameterPattern" declares duplicate parameter "actor".
+
+// -----------------------------------------------------------------------------
+// Pattern rule 3 — duplicate binding inside pattern body
+// RED expected
+// -----------------------------------------------------------------------------
+
+duplicateBindingPattern(actor, skill) = {
+  bind: {
+    status := @query(state) {
+      target: skill,
+      key: unlocked,
+      value: true,
+    },
+
+    status := @query(edge) {
+      from: actor,
+      relation: canUnlock,
+      to: skill,
+    },
+  }
+}
+
+duplicateBindingResult := duplicateBindingPattern(hero, fireball)
+useDuplicateBindingResult := duplicateBindingResult.status
+
+// EXPECT RED:
+// Pattern "duplicateBindingPattern" declares duplicate binding "status".
+
+// -----------------------------------------------------------------------------
+// Pattern rule 4 — pattern binding declared but never accessed
+// GREY expected
+// -----------------------------------------------------------------------------
+
+unusedBindingPattern(actor, skill) = {
+  bind: {
+    usedBinding := @query(edge) {
+      from: actor,
+      relation: canUnlock,
+      to: skill,
+    },
+
+    unusedBinding := @query(state) {
+      target: skill,
+      key: unlocked,
+      value: true,
+    },
+  }
+}
+
+unusedBindingResult := unusedBindingPattern(hero, fireball)
+useOnlyOneBinding := unusedBindingResult.usedBinding
+
+// EXPECT GREY:
+// Pattern binding "unusedBinding" is never accessed from any pattern instance.
+
+// -----------------------------------------------------------------------------
+// Pattern rule 5 — pattern instance declared but never used
+// GREY expected
+// -----------------------------------------------------------------------------
+
+instancePattern(actor, skill) = {
+  bind: {
+    learned := @query(state) {
+      target: skill,
+      key: unlocked,
+      value: true,
+    },
+  }
+}
+
+unusedPatternInstance := instancePattern(hero, fireball)
+
+// EXPECT GREY:
+// Pattern instance "unusedPatternInstance" is never used.
+
+// -----------------------------------------------------------------------------
+// Pattern rule 6 — pattern instance accesses missing binding
+// RED expected
+// -----------------------------------------------------------------------------
+
+missingBindingPattern(actor, skill) = {
+  bind: {
+    learned := @query(state) {
+      target: skill,
+      key: unlocked,
+      value: true,
+    },
+  }
+}
+
+missingBindingResult := missingBindingPattern(hero, fireball)
+badBindingAccess := missingBindingResult.unlockable
+
+// EXPECT RED:
+// Pattern instance "missingBindingResult" has no binding "unlockable".
+
+// -----------------------------------------------------------------------------
+// Pattern rule 7 — disallowed directive inside pattern body
+// RED expected
+// -----------------------------------------------------------------------------
+
+badMutationPattern(actor, skill) = {
+  bind: {
+    illegalMutation := @update(state) {
+      skill.unlocked = true
+    },
+  }
+}
+
+badMutationResult := badMutationPattern(hero, fireball)
+useBadMutationResult := badMutationResult.illegalMutation
+
+// EXPECT RED:
+// Mutation/execution directive "@update" is not allowed inside pattern body.
+
+// -----------------------------------------------------------------------------
+// Pattern rule 8 — pattern call argument references undeclared symbol
+// RED expected
+// -----------------------------------------------------------------------------
+
+argumentCheckPattern(actor, skill) = {
+  bind: {
+    unlockable := @query(edge) {
+      from: actor,
+      relation: canUnlock,
+      to: skill,
+    },
+  }
+}
+
+badArgumentResult := argumentCheckPattern(hero, missingArgumentNode)
+
+// EXPECT RED:
+// Pattern call references undeclared argument "missingArgumentNode".
+
+// -----------------------------------------------------------------------------
+// Pattern rule 9 — pattern parameter shadows global symbol
+// YELLOW expected
+// -----------------------------------------------------------------------------
+
+shadowParameterPattern(hero, skill) = {
+  bind: {
+    learned := @query(state) {
+      target: skill,
+      key: unlocked,
+      value: true,
+    },
+
+    actorHealth := @query(state) {
+      target: hero,
+      key: hp,
+      value: 100,
+    },
+  }
+}
+
+shadowResult := shadowParameterPattern(hero, fireball)
+useShadowResult := shadowResult.learned
+
+// EXPECT YELLOW:
+// Pattern parameter "hero" shadows a global symbol with the same name.
+
+// -----------------------------------------------------------------------------
+// Valid control examples
+// -----------------------------------------------------------------------------
+
+progression(actor, firstSkill, secondSkill) = {
+  bind: {
+    firstUnlockable := @query(edge) {
+      from: actor,
+      relation: canUnlock,
+      to: firstSkill,
+    },
+
+    secondUnlockable := @query(edge) {
+      from: actor,
+      relation: canUnlock,
+      to: secondSkill,
+    },
+
+    availableSkills := @select(node) {
+      from: skillGraph,
+      where: {
+        kind: skill,
+      },
+      orderBy: element,
+      limit: 10,
+    },
+  }
+}
+
+progressionResult := progression(hero, fireball, iceShard)
+canUnlockFirst := progressionResult.firstUnlockable
+canUnlockSecond := progressionResult.secondUnlockable
+availableSkillList := progressionResult.availableSkills
+
+// EXPECT NO PATTERN ERRORS:
+// - all params are used
+// - all accessed bindings exist
+// - arity is correct
+// - pattern is called
+// - instance is used

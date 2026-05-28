@@ -1,0 +1,135 @@
+MODULE ::: <graph>
+
+unusedNode := <node {
+  label: "Unused"
+}>
+
+inertHero := <node {
+  label: "Hero"
+}>
+
+inertGraph := @seed(graph) {
+  node: [inertHero],
+  root: inertHero,
+}
+
+singleNodeHero := <node {
+  label: "Hero"
+}>
+
+singleNodeGraph := @seed(graph) {
+  node: singleNodeHero,
+}
+
+rootOnlyHero := <node {
+  label: "Hero"
+}>
+
+rootOnlyGraph := @seed(graph) {
+  root: rootOnlyHero,
+}
+
+stateHero := <node {
+  label: "Hero",
+  state: {
+    hp: 100,
+  },
+}>
+
+stateGraph := @seed(graph) {
+  node: [stateHero],
+  root: stateHero,
+}
+
+metaHero := <node {
+  label: "Hero",
+  meta: {
+    role: "player",
+  },
+}>
+
+metaGraph := @seed(graph) {
+  node: [metaHero],
+  root: metaHero,
+}
+
+seedStateHero := <node {
+  label: "Hero"
+}>
+
+seedStateGraph := @seed(graph) {
+  node: [seedStateHero],
+  state: {
+    seedStateHero.hp: 100,
+  },
+  root: seedStateHero,
+}
+
+seedMetaHero := <node {
+  label: "Hero"
+}>
+
+seedMetaGraph := @seed(graph) {
+  node: [seedMetaHero],
+  meta: {
+    seedMetaHero.role: "player",
+  },
+  root: seedMetaHero,
+}
+
+edgeHero := <node {
+  label: "Hero"
+}>
+
+edgeGoblin := <node {
+  label: "Goblin"
+}>
+
+heroAttacksGoblin := { edgeHero : attacks : edgeGoblin }
+
+edgeGraph := @seed(graph) {
+  node: [edgeHero, edgeGoblin],
+  edge: [heroAttacksGoblin],
+  root: edgeHero,
+}
+
+inlineEdgeHero := <node {
+  label: "Hero"
+}>
+
+inlineEdgeGoblin := <node {
+  label: "Goblin"
+}>
+
+inlineEdgeGraph := @seed(graph) {
+  node: [inlineEdgeHero, inlineEdgeGoblin],
+  edge: [
+    { inlineEdgeHero : attacks : inlineEdgeGoblin },
+  ],
+  root: inlineEdgeHero,
+}
+
+attacks := <node {
+  label: "This is unfortunately named like a relation"
+}>
+
+relationHero := <node {
+  label: "Hero",
+  state: {
+    hp: 100,
+  },
+}>
+
+relationGoblin := <node {
+  label: "Goblin",
+  state: {
+    hp: 50,
+  },
+}>
+
+relationEdge := { relationHero : attacks : relationGoblin }
+
+relationGraph := @seed(graph) {
+  node: [relationHero, relationGoblin],
+  root: relationHero,
+}

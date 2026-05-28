@@ -1,0 +1,572 @@
+MODULE ::: <graph>
+
+// lint-errors-test-semantics-15-34.tat
+// Purpose: visually test non-file-role semantic lint rules 15–34.
+// Rule 29 is intentionally omitted.
+
+// -----------------------------------------------------------------------------
+// Shared valid declarations
+// -----------------------------------------------------------------------------
+
+hero := <node {
+  id: hero,
+  label: "Hero",
+  kind: character,
+  state: {
+    hp: 100,
+    stamina: 20,
+  },
+  meta: {
+    role: player,
+  },
+}>
+
+goblin := <node {
+  id: goblin,
+  label: "Goblin",
+  kind: enemy,
+  state: {
+    hp: 30,
+  },
+  meta: {
+    role: enemy,
+  },
+}>
+
+villager := <node {
+  id: villager,
+  label: "Villager",
+  kind: npc,
+  state: {
+    mood: calm,
+  },
+  meta: {
+    role: npc,
+  },
+}>
+
+skillNode := <node {
+  id: skillNode,
+  label: "Skill Node",
+  kind: skill,
+  state: {
+    unlocked: false,
+  },
+  meta: {
+    element: fire,
+  },
+}>
+
+// Valid edge relation used for controls
+heroAttacksGoblin := { hero : attacks : goblin }
+heroHelpsVillager := { hero : helps : villager }
+
+// Valid graph used for controls and boundary examples
+validGraph := @seed(graph) {
+  node: [
+    hero,
+    goblin,
+    villager,
+    skillNode,
+  ],
+  edge: [
+    heroAttacksGoblin,
+    heroHelpsVillager,
+  ],
+  state: {
+    hero.hp: 100,
+    hero.stamina: 20,
+    goblin.hp: 30,
+    villager.mood: calm,
+    skillNode.unlocked: false,
+  },
+  meta: {
+    hero.role: player,
+    goblin.role: enemy,
+    villager.role: npc,
+    skillNode.element: fire,
+  },
+  root: hero,
+}
+
+// -----------------------------------------------------------------------------
+// Rule 15 — Seed root not included in seeded nodes
+// RED expected
+// -----------------------------------------------------------------------------
+
+rootMissingGraph := @seed(graph) {
+  node: [
+    goblin,
+  ],
+  state: {
+    goblin.hp: 30,
+  },
+  root: hero,
+}
+
+// EXPECT RED:
+// Graph "rootMissingGraph" uses root "hero", but "hero" is not seeded as a node.
+
+// -----------------------------------------------------------------------------
+// Rule 16 — Already covered by earlier declared-edge-unused rule
+// GREY expected if your previous rule 2 is active
+// -----------------------------------------------------------------------------
+
+ruleSixteenUnusedEdge := { hero : relatesTo : villager }
+
+// EXPECT GREY:
+// Edge "ruleSixteenUnusedEdge" is declared but never seeded or grafted.
+
+// -----------------------------------------------------------------------------
+// Rules 17–19 — Duplicate semantic binding name
+// RED expected
+// -----------------------------------------------------------------------------
+
+duplicateThing := <node {
+  id: duplicateThing,
+  label: "First Duplicate",
+  kind: testNode,
+}>
+
+duplicateThing := <node {
+  id: duplicateThing,
+  label: "Second Duplicate",
+  kind: testNode,
+}>
+
+// EXPECT RED:
+// Symbol "duplicateThing" is declared more than once.
+
+duplicateGraph := @seed(graph) {
+  node: [
+    hero,
+  ],
+  state: {
+    hero.hp: 100,
+  },
+  root: hero,
+}
+
+duplicateGraph := @seed(graph) {
+  node: [
+    goblin,
+  ],
+  state: {
+    goblin.hp: 30,
+  },
+  root: goblin,
+}
+
+// EXPECT RED:
+// Symbol "duplicateGraph" is declared more than once.
+
+// -----------------------------------------------------------------------------
+// Rule 20 — Edge literal references undeclared node
+// RED expected
+// -----------------------------------------------------------------------------
+
+edgeReferencesUndeclaredNode := { hero : attacks : undeclaredMonster }
+
+// EXPECT RED:
+// Edge "edgeReferencesUndeclaredNode" references undeclared node "undeclaredMonster".
+
+// -----------------------------------------------------------------------------
+// Rule 21 — Seed node list references undeclared node
+// RED expected
+// -----------------------------------------------------------------------------
+
+seedReferencesUndeclaredNodeGraph := @seed(graph) {
+  node: [
+    hero,
+    undeclaredSeedNode,
+  ],
+  state: {
+    hero.hp: 100,
+  },
+  root: hero,
+}
+
+// EXPECT RED:
+// Seed references undeclared node "undeclaredSeedNode".
+
+// -----------------------------------------------------------------------------
+// Rule 22 — Seed edge list references undeclared edge
+// RED expected
+// -----------------------------------------------------------------------------
+
+seedReferencesUndeclaredEdgeGraph := @seed(graph) {
+  node: [
+    hero,
+    goblin,
+  ],
+  edge: [
+    missingEdge,
+  ],
+  state: {
+    hero.hp: 100,
+    goblin.hp: 30,
+  },
+  root: hero,
+}
+
+// EXPECT RED:
+// Seed references undeclared edge "missingEdge".
+
+// -----------------------------------------------------------------------------
+// Rule 23 — Seed state/meta references node not in seed
+// RED expected
+// -----------------------------------------------------------------------------
+
+seedStateReferencesUnseededNodeGraph := @seed(graph) {
+  node: [
+    hero,
+  ],
+  state: {
+    hero.hp: 100,
+    goblin.hp: 30,
+  },
+  meta: {
+    goblin.role: enemy,
+  },
+  root: hero,
+}
+
+// EXPECT RED:
+// Seed state references "goblin", but "goblin" is not seeded in graph.
+// Seed meta references "goblin", but "goblin" is not seeded in graph.
+
+// -----------------------------------------------------------------------------
+// Rule 24 — State/meta assigned to undeclared node
+// RED expected
+// -----------------------------------------------------------------------------
+
+stateAssignedToUndeclaredNodeGraph := @seed(graph) {
+  node: [
+    hero,
+  ],
+  state: {
+    ghost.hp: 40,
+  },
+  meta: {
+    ghost.role: spirit,
+  },
+  root: hero,
+}
+
+// EXPECT RED:
+// State "ghost.hp" references undeclared node "ghost".
+// Meta "ghost.role" references undeclared node "ghost".
+
+// -----------------------------------------------------------------------------
+// Rule 25 — Relation label also declared as node
+// YELLOW expected
+// -----------------------------------------------------------------------------
+
+attacks := <node {
+  id: attacks,
+  label: "Attacks as a Node",
+  kind: relationNode,
+}>
+
+relationLabelAlsoNodeEdge := { hero : attacks : goblin }
+
+relationLabelAlsoNodeGraph := @seed(graph) {
+  node: [
+    hero,
+    goblin,
+    attacks,
+  ],
+  edge: [
+    relationLabelAlsoNodeEdge,
+  ],
+  state: {
+    hero.hp: 100,
+    goblin.hp: 30,
+  },
+  root: hero,
+}
+
+// EXPECT YELLOW:
+// Relation label "attacks" is also declared as a node.
+// This is valid but semantically ambiguous.
+
+// -----------------------------------------------------------------------------
+// Rule 26 — Query relation does not match known edge relation
+// YELLOW expected
+// -----------------------------------------------------------------------------
+
+unknownRelationQuery := @query(edge) {
+  target: validGraph,
+  from: hero,
+  relation: canDefeat,
+  to: goblin,
+}
+
+// EXPECT YELLOW:
+// Query relation "canDefeat" does not match any known edge relation.
+
+// -----------------------------------------------------------------------------
+// Rules 27–28 — State/meta domain mismatch
+// RED expected
+// -----------------------------------------------------------------------------
+
+stateMetaMismatchNode := <node {
+  id: stateMetaMismatchNode,
+  label: "State Meta Mismatch",
+  kind: testNode,
+  state: {
+    hp: 10,
+  },
+  meta: {
+    rank: novice,
+  },
+}>
+
+stateMetaMismatchGraph := @seed(graph) {
+  node: [
+    stateMetaMismatchNode,
+  ],
+  state: {
+    stateMetaMismatchNode.hp: 10,
+  },
+  meta: {
+    stateMetaMismatchNode.rank: novice,
+  },
+  root: stateMetaMismatchNode,
+}
+
+badStateQueryForMetaKey := @query(state) {
+  target: stateMetaMismatchNode,
+  key: rank,
+  value: novice,
+}
+
+// EXPECT RED:
+// "stateMetaMismatchNode.rank" is queried as state,
+// but "rank" is declared as meta.
+
+badMetaQueryForStateKey := @query(meta) {
+  target: stateMetaMismatchNode,
+  key: hp,
+  value: 10,
+}
+
+// EXPECT RED:
+// "stateMetaMismatchNode.hp" is queried as meta,
+// but "hp" is declared as state.
+
+badUpdateMetaDomainAsState := @action(graph) {
+  -> @update(state) {
+    stateMetaMismatchNode.rank = expert
+  }
+}
+
+// EXPECT RED:
+// "stateMetaMismatchNode.rank" is updated as state,
+// but "rank" is declared as meta.
+
+badUpdateStateDomainAsMeta := @action(graph) {
+  -> @update(meta) {
+    stateMetaMismatchNode.hp = 50
+  }
+}
+
+// EXPECT RED:
+// "stateMetaMismatchNode.hp" is updated as meta,
+// but "hp" is declared as state.
+
+// -----------------------------------------------------------------------------
+// Rule 29 intentionally omitted
+// -----------------------------------------------------------------------------
+
+// -----------------------------------------------------------------------------
+// Boundary setup for rules 30–34
+// -----------------------------------------------------------------------------
+
+boundaryGraphA := @seed(graph) {
+  node: [
+    hero,
+  ],
+  state: {
+    hero.hp: 100,
+  },
+  root: hero,
+}
+
+boundaryGraphB := @seed(graph) {
+  node: [
+    villager,
+  ],
+  state: {
+    villager.mood: calm,
+  },
+  root: villager,
+}
+
+boundaryGraphC := @seed(graph) {
+  node: [
+    skillNode,
+  ],
+  state: {
+    skillNode.unlocked: false,
+  },
+  root: skillNode,
+}
+
+sourceBoundary :/ {
+  networks: [],
+  graphs: [
+    boundaryGraphA,
+  ],
+  exposes: [
+    performanceCaptured,
+  ],
+  listens: [],
+}
+
+receiverBoundary :/ {
+  networks: [],
+  graphs: [
+    boundaryGraphB,
+  ],
+  exposes: [],
+  listens: [
+    performanceCaptured,
+  ],
+}
+
+otherBoundary :/ {
+  networks: [],
+  graphs: [
+    boundaryGraphC,
+  ],
+  exposes: [
+    otherChannel,
+  ],
+  listens: [
+    otherChannel,
+  ],
+}
+
+// -----------------------------------------------------------------------------
+// Rule 30 — Communication surface references undeclared graph
+// RED expected
+// -----------------------------------------------------------------------------
+
+$/graph(missingSurfaceGraph)
+  ./performanceCaptured {
+    boundary: sourceBoundary,
+    payload: {
+      actor: hero,
+    },
+  }
+
+// EXPECT RED:
+// Communication surface references graph "missingSurfaceGraph",
+// but it is not declared or imported.
+
+// -----------------------------------------------------------------------------
+// Rule 31 — Emit boundary/surface graph mismatch
+// RED expected
+// -----------------------------------------------------------------------------
+
+$/graph(boundaryGraphB)
+  ./performanceCaptured {
+    boundary: sourceBoundary,
+    payload: {
+      actor: hero,
+    },
+  }
+
+// EXPECT RED:
+// Boundary "sourceBoundary" does not include graph "boundaryGraphB"
+// used by this emission surface.
+
+// -----------------------------------------------------------------------------
+// Rule 32 — Receive boundary/surface graph mismatch
+// RED expected
+// -----------------------------------------------------------------------------
+
+$/graph(boundaryGraphA)
+  ../performanceCaptured {
+    from: sourceBoundary,
+    boundary: receiverBoundary,
+    action: handlePerformance,
+  }
+
+// EXPECT RED:
+// Boundary "receiverBoundary" does not include graph "boundaryGraphA"
+// used by this receiver surface.
+
+// -----------------------------------------------------------------------------
+// Rule 33 — Receiver `from:` references undeclared boundary
+// RED expected
+// -----------------------------------------------------------------------------
+
+$/graph(boundaryGraphB)
+  ../performanceCaptured {
+    from: missingSourceBoundary,
+    boundary: receiverBoundary,
+    action: handlePerformance,
+  }
+
+// EXPECT RED:
+// Receiver references source boundary "missingSourceBoundary",
+// but it is not declared.
+
+// -----------------------------------------------------------------------------
+// Rule 34 — Boundary config references undeclared graph/network
+// RED expected
+// -----------------------------------------------------------------------------
+
+badBoundaryConfig :/ {
+  networks: [
+    missingNetwork,
+  ],
+  graphs: [
+    missingBoundaryGraph,
+  ],
+  exposes: [
+    badChannel,
+  ],
+  listens: [],
+}
+
+// EXPECT RED:
+// Boundary "badBoundaryConfig" references network "missingNetwork",
+// but it is not declared or imported.
+// Boundary "badBoundaryConfig" references graph "missingBoundaryGraph",
+// but it is not declared or imported.
+
+// -----------------------------------------------------------------------------
+// Control examples that should NOT trigger rules 30–34
+// -----------------------------------------------------------------------------
+
+handlePerformance := @action(graph) {
+  -> @update(state) {
+    villager.mood = inspired
+  }
+}
+
+$/graph(boundaryGraphA)
+  ./performanceCaptured {
+    boundary: sourceBoundary,
+    payload: {
+      actor: hero,
+    },
+  }
+
+$/graph(boundaryGraphB)
+  ../performanceCaptured {
+    from: sourceBoundary,
+    boundary: receiverBoundary,
+    action: handlePerformance,
+  }
+
+// EXPECT NO BOUNDARY ERRORS ABOVE:
+// - sourceBoundary includes boundaryGraphA
+// - receiverBoundary includes boundaryGraphB
+// - sourceBoundary exposes performanceCaptured
+// - receiverBoundary listens to performanceCaptured
+// - from boundary exists
+// - action exists

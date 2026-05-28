@@ -1,0 +1,95 @@
+MODULE ::: <graph> {
+  id: brakeRunSegmentModule,
+  access: public,
+  mode: mutable,
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-elements.graph.tat",
+  imports: [
+    controlSegment,
+    rideElement,
+    exitGate,
+    restZone,
+    brakeGate,
+  ],
+}
+
+brakeRunSegment := <node {
+  category: controlSegment,
+  type: brakeRun,
+  expectedDuration: 12,
+  structuralHealth: 96,
+  safetyMargin: 100,
+  flowHealth: 86,
+  comfortHealth: 88,
+  readinessHealth: 100,
+}>
+
+brakeGate1 := <node {
+  category: gate,
+  type: brakeGate,
+  gateIndex: 1,
+  mode: open,
+}>
+
+brakeGate2 := <node {
+  category: gate,
+  type: brakeGate,
+  gateIndex: 2,
+  mode: open,
+}>
+
+brakeGate3 := <node {
+  category: gate,
+  type: brakeGate,
+  gateIndex: 3,
+  mode: open,
+}>
+
+brakeGate4 := <node {
+  category: gate,
+  type: brakeGate,
+  gateIndex: 4,
+  mode: open,
+}>
+
+brakeRunRestZone := <node {
+  category: safety,
+  type: restZone,
+  occupied: false,
+}>
+
+brakeRunGraph := @seed(graph) {
+  node: [
+    brakeRunSegment,
+    brakeGate1,
+    brakeGate2,
+    brakeGate3,
+    brakeGate4,
+    brakeRunRestZone,
+  ],
+  edge: [
+    { brakeRunSegment : contains : brakeGate1 },
+    { brakeGate1 : chainsTo : brakeGate2 },
+    { brakeGate2 : chainsTo : brakeGate3 },
+    { brakeGate3 : chainsTo : brakeGate4 },
+    { brakeRunSegment : hasRestZone : brakeRunRestZone },
+  ],
+  state: {
+    trainProgress: 0,
+    currentSpeed: 4,
+    elapsedTime: 0,
+    targetDuration: 12,
+    segmentReady: true,
+    allGatesReady: true,
+  },
+  meta: {
+    label: BrakeRun,
+  },
+  root: brakeRunSegment,
+}
+
+@export(graph) {
+  exports: [brakeRunGraph],
+}

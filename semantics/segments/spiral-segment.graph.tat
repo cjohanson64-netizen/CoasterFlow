@@ -1,0 +1,75 @@
+MODULE ::: <graph> {
+  id: spiralSegmentModule,
+  access: public,
+  mode: mutable,
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-elements.graph.tat",
+  imports: [
+    controlSegment,
+    rideElement,
+    exitGate,
+    restZone,
+    brakeGate,
+  ],
+}
+
+spiralSegment := <node {
+  category: controlSegment,
+  type: spiral,
+  expectedDuration: 12,
+  structuralHealth: 96,
+  safetyMargin: 90,
+  flowHealth: 86,
+  comfortHealth: 82,
+  readinessHealth: 94,
+}>
+
+spiralElement := <node {
+  category: rideElement,
+  type: spiral,
+  expectedDuration: 12,
+  intensity: 7,
+}>
+
+spiralExitGate := <node {
+  category: gate,
+  type: exitGate,
+  mode: maintainSpeed,
+}>
+
+spiralRestZone := <node {
+  category: safety,
+  type: restZone,
+  occupied: false,
+}>
+
+spiralGraph := @seed(graph) {
+  node: [
+    spiralSegment,
+    spiralElement,
+    spiralExitGate,
+    spiralRestZone,
+  ],
+  edge: [
+    { spiralSegment : contains : spiralElement },
+    { spiralSegment : hasExitGate : spiralExitGate },
+    { spiralSegment : hasRestZone : spiralRestZone },
+  ],
+  state: {
+    trainProgress: 0,
+    currentSpeed: 7,
+    elapsedTime: 0,
+    targetDuration: 12,
+    segmentReady: true,
+  },
+  meta: {
+    label: Spiral,
+  },
+  root: spiralSegment,
+}
+
+@export(graph) {
+  exports: [spiralGraph],
+}

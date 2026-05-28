@@ -1,0 +1,14 @@
+{
+  "name": "tat-library",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "check": "tsc -p tsconfig.json --noEmit",
+    "tat:json": "tsx run-module-json.ts"
+  },
+  "dependencies": {
+    "@types/node": "^25.9.1",
+    "tsx": "^4.22.3",
+    "typescript": "^6.0.3"
+  }
+}

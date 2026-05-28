@@ -1,0 +1,84 @@
+MODULE ::: <graph> {
+  id: interventionWeighingModule,
+  access: public,
+  mode: readonly,
+}
+
+@import(pattern) {
+  from: "../health/flow-health.pattern.tat",
+  imports: [flowHealthScore],
+}
+
+@import(pattern) {
+  from: "../health/safety-margin.pattern.tat",
+  imports: [safetyMarginScore],
+}
+
+@import(pattern) {
+  from: "../health/comfort-health.pattern.tat",
+  imports: [comfortHealthScore],
+}
+
+@import(pattern) {
+  from: "../health/readiness-health.pattern.tat",
+  imports: [readinessHealthScore],
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-actions.graph.tat",
+  imports: [
+    maintainSpeed,
+    speedUp,
+    slowComfortably,
+    enterBrakeRun,
+    inchForward,
+    stopAtBrakeGate,
+  ],
+}
+
+flow := flowHealthScore(interventionGraph)
+safety := safetyMarginScore(interventionGraph)
+comfort := comfortHealthScore(interventionGraph)
+
+interventionGraph := @seed(graph) {
+  node: [
+    maintainSpeed,
+    speedUp,
+    slowComfortably,
+    enterBrakeRun,
+    inchForward,
+    stopAtBrakeGate,
+  ],
+  edge: [],
+  state: {
+    decisionReady: true,
+    flowHealth: 80,
+    safetyMargin: 95,
+    comfortHealth: 90,
+  },
+  meta: {
+    label: InterventionWeighing,
+  },
+  root: maintainSpeed,
+}
+
+interventionWeights := @weigh(node) {
+  target: maintainSpeed,
+  options: [
+    maintainSpeed,
+    speedUp,
+    slowComfortably,
+    enterBrakeRun,
+    inchForward,
+    stopAtBrakeGate,
+  ],
+  factors: [
+    @derive(value) { node.flowHealth * 0.35 },
+    @derive(value) { node.safetyMargin * 0.40 },
+    @derive(value) { node.comfortHealth * 0.25 },
+  ],
+}
+
+@export(graph) {
+  exports: [interventionGraph],
+}

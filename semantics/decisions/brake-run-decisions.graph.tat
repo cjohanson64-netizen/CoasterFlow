@@ -1,0 +1,42 @@
+MODULE ::: <graph> {
+  id: brakeRunDecisionsModule,
+  access: public,
+  mode: mutable,
+}
+
+inchForwardDecision := <node {
+  category: brakeDecision,
+  type: inchForward,
+}>
+
+stopAtBrakeGateDecision := <node {
+  category: brakeDecision,
+  type: stopAtBrakeGate,
+}>
+
+skipBrakeRunDecision := <node {
+  category: brakeDecision,
+  type: skipBrakeRun,
+}>
+
+brakeRunDecisionsGraph := @seed(graph) {
+  node: [
+    inchForwardDecision,
+    stopAtBrakeGateDecision,
+    skipBrakeRunDecision,
+  ],
+  edge: [],
+  state: {
+    nextSegmentSafe: true,
+    nextSegmentAlmostSafe: false,
+    allGatesReady: true,
+  },
+  meta: {
+    label: BrakeRunDecisions,
+  },
+  root: skipBrakeRunDecision,
+}
+
+@export(graph) {
+  exports: [brakeRunDecisionsGraph],
+}

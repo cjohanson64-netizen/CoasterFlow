@@ -1,0 +1,34 @@
+MODULE ::: <pattern> {
+  id: comfortHealthModule,
+  access: public,
+  mode: readonly,
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-health-dimensions.graph.tat",
+  imports: [
+    structuralHealth,
+    safetyMargin,
+    flowHealth,
+    comfortHealth,
+    readinessHealth,
+  ],
+}
+
+comfortHealthScore(segmentGraph) = {
+  bind: {
+    score := @derive(value) {
+      segmentGraph.comfortHealth
+    },
+
+    isComfortable := @query(value) {
+      target: score,
+      key: greaterThanOrEqual,
+      value: 80,
+    },
+  }
+}
+
+@export(pattern) {
+  exports: [comfortHealthScore],
+}

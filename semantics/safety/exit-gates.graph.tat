@@ -1,0 +1,56 @@
+MODULE ::: <graph> {
+  id: exitGatesModule,
+  access: public,
+  mode: mutable,
+}
+
+@import(graph) {
+  from: "../segments/station-segment.graph.tat",
+  imports: [stationGraph],
+}
+
+@import(graph) {
+  from: "../segments/lift-segment.graph.tat",
+  imports: [liftGraph],
+}
+
+@import(graph) {
+  from: "../segments/slide-segment.graph.tat",
+  imports: [slideGraph],
+}
+
+@import(graph) {
+  from: "../segments/loop-segment.graph.tat",
+  imports: [loopGraph],
+}
+
+exitGateSystem := <node {
+  category: safetySystem,
+  type: exitGateSystem,
+}>
+
+exitGatesGraph := @seed(graph) {
+  node: [
+    exitGateSystem,
+  ],
+  edge: [],
+  state: {
+    brakeZoneReady: true,
+    brakeZoneAlmostReady: false,
+    exitGateReady: true,
+  },
+  meta: {
+    label: ExitGates,
+    sourceGraphs: [
+      stationGraph,
+      liftGraph,
+      slideGraph,
+      loopGraph,
+    ],
+  },
+  root: exitGateSystem,
+}
+
+@export(graph) {
+  exports: [exitGatesGraph],
+}

@@ -1,0 +1,100 @@
+MODULE ::: <boundary> {
+  id: trackBoundaryModule,
+  access: public,
+  mode: readonly,
+}
+
+@import(graph) {
+  from: "../segments/loop-segment.graph.tat",
+  imports: [loopGraph],
+}
+
+@import(graph) {
+  from: "../segments/slide-segment.graph.tat",
+  imports: [slideGraph],
+}
+
+@import(graph) {
+  from: "../segments/drop-segment.graph.tat",
+  imports: [dropGraph],
+}
+
+@import(graph) {
+  from: "../segments/spiral-segment.graph.tat",
+  imports: [spiralGraph],
+}
+
+@import(graph) {
+  from: "../segments/turn-segment.graph.tat",
+  imports: [turnGraph],
+}
+
+@import(graph) {
+  from: "../segments/launch-segment.graph.tat",
+  imports: [launchGraph],
+}
+
+@import(graph) {
+  from: "../segments/hill-segment.graph.tat",
+  imports: [hillGraph],
+}
+
+@import(graph) {
+  from: "../segments/bank-segment.graph.tat",
+  imports: [bankGraph],
+}
+
+@import(graph) {
+  from: "../segments/custom-segment.graph.tat",
+  imports: [customGraph],
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-channels.graph.tat",
+  imports: [
+    segmentStatus,
+    safetyRequest,
+    safetyClear,
+    safetyAlmostClear,
+    speedAdjustmentRequest,
+    speedAdjustmentGranted,
+    brakePointDecision,
+    maintenanceStarted,
+    maintenanceCompleted,
+    dispatchRequest,
+    dispatchGranted,
+    dispatchDenied,
+  ],
+}
+
+trackBoundary :/ {
+  networks: [],
+  graphs: [
+    loopGraph,
+    slideGraph,
+    dropGraph,
+    spiralGraph,
+    turnGraph,
+    launchGraph,
+    hillGraph,
+    bankGraph,
+    customGraph,
+  ],
+  listens: [
+    dispatchGranted,
+    safetyClear,
+    safetyAlmostClear,
+    speedAdjustmentRequest,
+    brakePointDecision,
+  ],
+  exposes: [
+    segmentStatus,
+    safetyRequest,
+    speedAdjustmentRequest,
+    brakePointDecision,
+  ],
+}
+
+@export(boundary) {
+  exports: [trackBoundary],
+}

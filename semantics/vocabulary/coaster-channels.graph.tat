@@ -1,0 +1,116 @@
+MODULE ::: <graph> {
+  id: coasterChannelsModule,
+  access: public,
+  mode: readonly,
+}
+
+segmentStatus := <node {
+  category: channel,
+  type: segmentStatus,
+}>
+
+safetyRequest := <node {
+  category: channel,
+  type: safetyRequest,
+}>
+
+safetyClear := <node {
+  category: channel,
+  type: safetyClear,
+}>
+
+safetyAlmostClear := <node {
+  category: channel,
+  type: safetyAlmostClear,
+}>
+
+speedAdjustmentRequest := <node {
+  category: channel,
+  type: speedAdjustmentRequest,
+}>
+
+speedAdjustmentGranted := <node {
+  category: channel,
+  type: speedAdjustmentGranted,
+}>
+
+brakePointDecision := <node {
+  category: channel,
+  type: brakePointDecision,
+}>
+
+maintenanceStarted := <node {
+  category: channel,
+  type: maintenanceStarted,
+}>
+
+maintenanceCompleted := <node {
+  category: channel,
+  type: maintenanceCompleted,
+}>
+
+dispatchRequest := <node {
+  category: channel,
+  type: dispatchRequest,
+}>
+
+dispatchGranted := <node {
+  category: channel,
+  type: dispatchGranted,
+}>
+
+dispatchDenied := <node {
+  category: channel,
+  type: dispatchDenied,
+}>
+
+channelsGraph := @seed(graph) {
+  node: [
+    segmentStatus,
+    safetyRequest,
+    safetyClear,
+    safetyAlmostClear,
+    speedAdjustmentRequest,
+    speedAdjustmentGranted,
+    brakePointDecision,
+    maintenanceStarted,
+    maintenanceCompleted,
+    dispatchRequest,
+    dispatchGranted,
+    dispatchDenied,
+  ],
+  edge: [
+    { safetyRequest : mayResolveAs : safetyClear },
+    { safetyRequest : mayResolveAs : safetyAlmostClear },
+    { speedAdjustmentRequest : mayResolveAs : speedAdjustmentGranted },
+    { dispatchRequest : mayResolveAs : dispatchGranted },
+    { dispatchRequest : mayResolveAs : dispatchDenied },
+    { maintenanceStarted : mayResolveAs : maintenanceCompleted },
+  ],
+  state: {},
+  meta: {
+    purpose: coasterChannelVocabulary,
+  },
+  root: segmentStatus,
+}
+
+@export(graph) {
+  exports: [channelsGraph],
+}
+
+@export(node) {
+  exports: [
+    segmentStatus,
+    safetyRequest,
+    safetyClear,
+    safetyAlmostClear,
+    speedAdjustmentRequest,
+    speedAdjustmentGranted,
+    brakePointDecision,
+    maintenanceStarted,
+    maintenanceCompleted,
+    dispatchRequest,
+    dispatchGranted,
+    dispatchDenied,
+  ],
+}

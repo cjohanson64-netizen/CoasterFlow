@@ -1,0 +1,41 @@
+MODULE ::: <graph> {
+  id: gateDecisionsModule,
+  access: public,
+  mode: mutable,
+}
+
+maintainSpeedGate := <node {
+  category: gateDecision,
+  type: maintainSpeed,
+}>
+
+slowComfortablyGate := <node {
+  category: gateDecision,
+  type: slowComfortably,
+}>
+
+enterBrakeRunGate := <node {
+  category: gateDecision,
+  type: enterBrakeRun,
+}>
+
+gateDecisionsGraph := @seed(graph) {
+  node: [
+    maintainSpeedGate,
+    slowComfortablyGate,
+    enterBrakeRunGate,
+  ],
+  edge: [],
+  state: {
+    exitGateReady: true,
+    brakeZoneReady: true,
+  },
+  meta: {
+    label: ExitGateDecisions,
+  },
+  root: maintainSpeedGate,
+}
+
+@export(graph) {
+  exports: [gateDecisionsGraph],
+}

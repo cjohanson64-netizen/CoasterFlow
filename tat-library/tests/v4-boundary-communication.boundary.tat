@@ -1,0 +1,60 @@
+MODULE ::: <boundary>
+
+melody1 := <node { id: melody1, label: "Melody 1" }>
+singer := <node { id: singer, label: "Singer" }>
+pitchTrace := <node { id: pitchTrace, label: "Pitch Trace" }>
+feedbackEngine := <node { id: feedbackEngine, label: "Feedback Engine" }>
+
+exerciseGraph := @seed(graph) {
+  root: melody1,
+  node: [melody1],
+}
+
+performanceGraph := @seed(graph) {
+  root: singer,
+  node: [singer, pitchTrace],
+  edge: [
+    { singer : produced : pitchTrace },
+  ],
+}
+
+feedbackGraph := @seed(graph) {
+  root: feedbackEngine,
+  node: [feedbackEngine],
+}
+
+musicBoundary :/ {
+  networks: [],
+  graphs: [exerciseGraph, performanceGraph],
+  exposes: [performanceCaptured],
+  listens: [feedbackGenerated],
+}
+
+feedbackBoundary :/ {
+  networks: [],
+  graphs: [feedbackGraph],
+  exposes: [feedbackGenerated],
+  listens: [performanceCaptured],
+}
+
+$/graph(performanceGraph)
+  ./performanceCaptured {
+    boundary: musicBoundary,
+    payload: {
+      student: singer,
+      exercise: melody1,
+      evidence: pitchTrace,
+    },
+  }
+
+$/graph(feedbackGraph)
+  ../performanceCaptured {
+    from: musicBoundary,
+    boundary: feedbackBoundary,
+    condition: @query(edge) {
+      from: singer,
+      relation: produced,
+      to: pitchTrace,
+    },
+    action: generateFeedback,
+  }

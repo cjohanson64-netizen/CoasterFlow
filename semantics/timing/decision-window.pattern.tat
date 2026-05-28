@@ -1,0 +1,44 @@
+MODULE ::: <pattern> {
+  id: decisionWindowModule,
+  access: public,
+  mode: readonly,
+}
+
+decisionWindowReady(segmentGraph) = {
+  bind: {
+    segmentHasRemainingTime := @query(state) {
+      target: segmentGraph,
+      key: remainingTime,
+      value: 3,
+    },
+
+    segmentHasDecisionWindow := @query(state) {
+      target: segmentGraph,
+      key: decisionWindowOpen,
+      value: true,
+    },
+  }
+}
+
+exitGateDecisionReady(segmentGraph) = {
+  bind: {
+    trainAtExitGate := @query(state) {
+      target: segmentGraph,
+      key: trainAtExitGate,
+      value: true,
+    },
+
+    exitGateReady := @query(state) {
+      target: segmentGraph,
+      key: exitGateReady,
+      value: true,
+    },
+  }
+}
+
+@export(pattern) {
+  exports: [
+    decisionWindowReady,
+    exitGateDecisionReady,
+  ],
+}

@@ -1,0 +1,62 @@
+MODULE ::: <graph> {
+  id: timingWindowsModule,
+  access: public,
+  mode: mutable,
+}
+
+twelveSecondWindow := <node {
+  category: timingWindow,
+  duration: 12,
+  label: twelveSecondWindow,
+}>
+
+sixSecondWindow := <node {
+  category: timingWindow,
+  duration: 6,
+  label: sixSecondWindow,
+}>
+
+decisionWindow := <node {
+  category: timingWindow,
+  duration: 3,
+  label: decisionWindow,
+}>
+
+exitGateWindow := <node {
+  category: timingWindow,
+  duration: 2,
+  label: exitGateWindow,
+}>
+
+brakeGateWindow := <node {
+  category: timingWindow,
+  duration: 4,
+  label: brakeGateWindow,
+}>
+
+timingWindowsGraph := @seed(graph) {
+  node: [
+    twelveSecondWindow,
+    sixSecondWindow,
+    decisionWindow,
+    exitGateWindow,
+    brakeGateWindow,
+  ],
+  edge: [
+    { sixSecondWindow : canChainInto : twelveSecondWindow },
+    { decisionWindow : occursBefore : exitGateWindow },
+    { exitGateWindow : occursBefore : brakeGateWindow },
+  ],
+  state: {
+    targetControlWindow: 12,
+    minimumDecisionWindow: 2,
+  },
+  meta: {
+    label: TimingWindows,
+  },
+  root: twelveSecondWindow,
+}
+
+@export(graph) {
+  exports: [timingWindowsGraph],
+}

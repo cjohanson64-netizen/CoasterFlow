@@ -1,0 +1,188 @@
+MODULE ::: <network> {
+  id: coasterMaintenanceModule,
+  access: public,
+  mode: mutable,
+}
+
+@import(graph) {
+  from: "../safety/maintenance.graph.tat",
+  imports: [maintenanceGraph],
+}
+
+@import(graph) {
+  from: "../segments/brake-run-segment.graph.tat",
+  imports: [brakeRunGraph],
+}
+
+@import(boundary) {
+  from: "../boundaries/maintenance-boundary.boundary.tat",
+  imports: [maintenanceBoundary],
+}
+
+@import(boundary) {
+  from: "../boundaries/brake-run-boundary.boundary.tat",
+  imports: [brakeRunBoundary],
+}
+
+@import(pattern) {
+  from: "../safety/safety-invariants.pattern.tat",
+  imports: [
+    releaseInvariant,
+    cartRestZoneInvariant,
+  ],
+}
+
+@import(graph) {
+  from: "../safety/rest-zones.graph.tat",
+  imports: [restZonesGraph],
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-channels.graph.tat",
+  imports: [
+    segmentStatus,
+    safetyRequest,
+    safetyClear,
+    safetyAlmostClear,
+    speedAdjustmentRequest,
+    speedAdjustmentGranted,
+    brakePointDecision,
+    maintenanceStarted,
+    maintenanceCompleted,
+    dispatchRequest,
+    dispatchGranted,
+    dispatchDenied,
+  ],
+}
+
+maintenanceProtocol = {
+  channels: [
+    maintenanceStarted,
+    maintenanceCompleted,
+    safetyRequest,
+    safetyClear,
+  ],
+}
+
+maintenanceContext := <context {
+  id: maintenanceContext,
+  type: progressiveMaintenanceContext,
+}>
+
+maintenanceBridge := <bridge {
+  from: brakeRunGraph,
+  to: maintenanceGraph,
+
+  context: maintenanceContext,
+
+  hooks: [
+    maintenanceStarted,
+    maintenanceCompleted,
+    safetyRequest,
+    safetyClear,
+  ],
+
+  state: {
+    progressiveMaintenanceReady: true,
+  },
+
+  meta: {
+    label: MaintenanceBridge,
+  },
+}>
+
+coasterMaintenanceNetwork := @seed(network) {
+  graphs: [
+    brakeRunGraph,
+    maintenanceGraph,
+  ],
+
+  bridges: [
+    maintenanceBridge,
+  ],
+
+  contexts: [
+    maintenanceContext,
+  ],
+
+  hooks: [
+    maintenanceStarted,
+    maintenanceCompleted,
+    safetyRequest,
+    safetyClear,
+  ],
+
+  state: {
+    maintenanceRequested: true,
+    incomingTrainsRoutedToRestZones: true,
+    occupiedSegmentsDraining: true,
+    targetSegmentEmpty: true,
+    maintenanceActive: true,
+    maintenanceCompleted: false,
+    canRelease: false,
+  },
+
+  meta: {
+    label: CoasterMaintenance,
+    lifecycle: ProgressiveMaintenance,
+  },
+
+  anchor: maintenanceGraph,
+}
+
+releaseSafety := releaseInvariant(maintenanceGraph)
+
+restZoneSafety := cartRestZoneInvariant(restZonesGraph)
+
+brakeRunBoundary ::/ maintenanceBoundary {
+  protocols: [
+    maintenanceProtocol,
+  ],
+
+  channels: [
+    maintenanceStarted,
+    maintenanceCompleted,
+    safetyRequest,
+    safetyClear,
+  ],
+
+  condition: @query(state) {
+    target: coasterMaintenanceNetwork,
+    key: maintenanceRequested,
+    value: true,
+  },
+}
+
+$/graph(brakeRunGraph) ./ {
+  boundary: brakeRunBoundary,
+
+  channel: maintenanceStarted,
+
+  payload: {
+    targetSegmentEmpty: true,
+    incomingTrainsRoutedToRestZones: true,
+    canRelease: false,
+  },
+}
+
+$/graph(maintenanceGraph) ../ {
+  from: brakeRunBoundary,
+
+  boundary: maintenanceBoundary,
+
+  channel: maintenanceStarted,
+
+  condition: @query(state) {
+    target: coasterMaintenanceNetwork,
+    key: targetSegmentEmpty,
+    value: true,
+  },
+
+  action: holdForMaintenance,
+}
+
+@export(network) {
+  exports: [
+    coasterMaintenanceNetwork,
+  ],
+}

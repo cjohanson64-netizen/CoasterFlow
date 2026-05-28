@@ -1,0 +1,118 @@
+MODULE ::: <projection> {
+  id: coasterDashboardProjectionModule,
+  access: public,
+  mode: readonly,
+}
+
+@import(network) {
+  from: "../networks/coaster-runtime.network.tat",
+  imports: [
+    coasterLayoutNetwork,
+    coasterDispatchNetwork,
+    coasterFlowNetwork,
+    coasterSafetyNetwork,
+    coasterMaintenanceNetwork,
+  ],
+}
+
+@import(graph) {
+  from: "../generation/custom-segment-generator.graph.tat",
+  imports: [generatedSegmentGraph],
+}
+
+customSegmentProjection := generatedSegmentGraph <> @project(graph) {
+  format: custom,
+  view: customSegmentGenerator,
+  include: [
+    state,
+    meta,
+  ],
+  data: {
+    fields: [
+      generated,
+      valid,
+    ],
+  },
+}
+
+coasterDashboardProjection := coasterLayoutNetwork <> @project(network) {
+  format: custom,
+  view: coasterDashboard,
+  include: [
+    graphs,
+    bridges,
+    state,
+    meta,
+  ],
+  data: {
+    sections: [
+      segmentCards,
+      healthPanel,
+      decisionTrace,
+      eventLog,
+    ],
+  },
+}
+
+dispatchStatusProjection := coasterDispatchNetwork <> @project(network) {
+  format: custom,
+  view: dashboardStatus,
+  include: [
+    state,
+    hooks,
+    meta,
+  ],
+  data: {
+    label: dispatch,
+  },
+}
+
+flowStatusProjection := coasterFlowNetwork <> @project(network) {
+  format: custom,
+  view: dashboardStatus,
+  include: [
+    state,
+    hooks,
+    meta,
+  ],
+  data: {
+    label: flow,
+  },
+}
+
+safetyStatusProjection := coasterSafetyNetwork <> @project(network) {
+  format: custom,
+  view: dashboardStatus,
+  include: [
+    state,
+    hooks,
+    meta,
+  ],
+  data: {
+    label: safety,
+  },
+}
+
+maintenanceStatusProjection := coasterMaintenanceNetwork <> @project(network) {
+  format: custom,
+  view: dashboardStatus,
+  include: [
+    state,
+    hooks,
+    meta,
+  ],
+  data: {
+    label: maintenance,
+  },
+}
+
+@export(projection) {
+  exports: [
+    coasterDashboardProjection,
+    dispatchStatusProjection,
+    flowStatusProjection,
+    safetyStatusProjection,
+    maintenanceStatusProjection,
+    customSegmentProjection,
+  ],
+}

@@ -1,0 +1,75 @@
+MODULE ::: <graph> {
+  id: turnSegmentModule,
+  access: public,
+  mode: mutable,
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-elements.graph.tat",
+  imports: [
+    controlSegment,
+    rideElement,
+    exitGate,
+    restZone,
+    brakeGate,
+  ],
+}
+
+turnSegment := <node {
+  category: controlSegment,
+  type: turn,
+  expectedDuration: 6,
+  structuralHealth: 98,
+  safetyMargin: 95,
+  flowHealth: 92,
+  comfortHealth: 94,
+  readinessHealth: 98,
+}>
+
+turnElement := <node {
+  category: rideElement,
+  type: turn,
+  expectedDuration: 6,
+  intensity: 3,
+}>
+
+turnExitGate := <node {
+  category: gate,
+  type: exitGate,
+  mode: maintainSpeed,
+}>
+
+turnRestZone := <node {
+  category: safety,
+  type: restZone,
+  occupied: false,
+}>
+
+turnGraph := @seed(graph) {
+  node: [
+    turnSegment,
+    turnElement,
+    turnExitGate,
+    turnRestZone,
+  ],
+  edge: [
+    { turnSegment : contains : turnElement },
+    { turnSegment : hasExitGate : turnExitGate },
+    { turnSegment : hasRestZone : turnRestZone },
+  ],
+  state: {
+    trainProgress: 0,
+    currentSpeed: 5,
+    elapsedTime: 0,
+    targetDuration: 6,
+    segmentReady: true,
+  },
+  meta: {
+    label: Turn,
+  },
+  root: turnSegment,
+}
+
+@export(graph) {
+  exports: [turnGraph],
+}

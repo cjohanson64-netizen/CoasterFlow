@@ -1,0 +1,157 @@
+MODULE ::: <graph> {
+  id: coasterElementsModule,
+  access: public,
+  mode: readonly,
+}
+
+station := <node {
+  category: segment,
+  type: station,
+}>
+
+lift := <node {
+  category: segment,
+  type: lift,
+}>
+
+loop := <node {
+  category: segment,
+  type: loop,
+}>
+
+drop := <node {
+  category: segment,
+  type: drop,
+}>
+
+spiral := <node {
+  category: segment,
+  type: spiral,
+}>
+
+slide := <node {
+  category: segment,
+  type: slide,
+}>
+
+turn := <node {
+  category: segment,
+  type: turn,
+}>
+
+launch := <node {
+  category: segment,
+  type: launch,
+}>
+
+hill := <node {
+  category: segment,
+  type: hill,
+}>
+
+bank := <node {
+  category: segment,
+  type: bank,
+}>
+
+brakeRun := <node {
+  category: segment,
+  type: brakeRun,
+}>
+
+customSegment := <node {
+  category: segment,
+  type: custom,
+}>
+
+restZone := <node {
+  category: safety,
+  type: restZone,
+}>
+
+exitGate := <node {
+  category: gate,
+  type: exitGate,
+}>
+
+brakeGate := <node {
+  category: gate,
+  type: brakeGate,
+}>
+
+controlSegment := <node {
+  category: segmentStructure,
+  type: controlSegment,
+}>
+
+rideElement := <node {
+  category: segmentStructure,
+  type: rideElement,
+}>
+
+train := <node {
+  category: vehicle,
+  type: train,
+}>
+
+elementsGraph := @seed(graph) {
+  node: [
+    station,
+    lift,
+    loop,
+    drop,
+    spiral,
+    slide,
+    turn,
+    launch,
+    hill,
+    bank,
+    brakeRun,
+    customSegment,
+    restZone,
+    exitGate,
+    brakeGate,
+    controlSegment,
+    rideElement,
+    train,
+  ],
+  edge: [
+    { controlSegment : contains : rideElement },
+    { controlSegment : mayHave : exitGate },
+    { controlSegment : mayHave : restZone },
+    { brakeRun : contains : brakeGate },
+    { train : movesThrough : controlSegment },
+  ],
+  state: {},
+  meta: {
+    purpose: coasterElementVocabulary,
+  },
+  root: station,
+}
+
+@export(graph) {
+  exports: [elementsGraph],
+}
+
+@export(node) {
+  exports: [
+    station,
+    lift,
+    loop,
+    drop,
+    spiral,
+    slide,
+    turn,
+    launch,
+    hill,
+    bank,
+    brakeRun,
+    customSegment,
+    restZone,
+    exitGate,
+    brakeGate,
+    controlSegment,
+    rideElement,
+    train,
+  ],
+}

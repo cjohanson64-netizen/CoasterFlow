@@ -1,0 +1,121 @@
+{
+  "$schema": "https://json-schema.org/draft-07/schema#",
+  "title": "TextMate Grammar",
+  "type": "object",
+  "required": ["name", "scopeName", "patterns"],
+  "additionalProperties": true,
+  "properties": {
+    "name": {
+      "type": "string"
+    },
+    "scopeName": {
+      "type": "string"
+    },
+    "fileTypes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "firstLineMatch": {
+      "type": "string"
+    },
+    "foldingStartMarker": {
+      "type": "string"
+    },
+    "foldingStopMarker": {
+      "type": "string"
+    },
+    "patterns": {
+      "$ref": "#/definitions/patterns"
+    },
+    "repository": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/definitions/repositoryItem"
+      }
+    }
+  },
+  "definitions": {
+    "patterns": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/pattern"
+      }
+    },
+    "repositoryItem": {
+      "anyOf": [
+        {
+          "$ref": "#/definitions/pattern"
+        },
+        {
+          "type": "object",
+          "required": ["patterns"],
+          "additionalProperties": true,
+          "properties": {
+            "patterns": {
+              "$ref": "#/definitions/patterns"
+            }
+          }
+        }
+      ]
+    },
+    "pattern": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "include": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "contentName": {
+          "type": "string"
+        },
+        "match": {
+          "type": "string"
+        },
+        "begin": {
+          "type": "string"
+        },
+        "end": {
+          "type": "string"
+        },
+        "while": {
+          "type": "string"
+        },
+        "captures": {
+          "$ref": "#/definitions/captures"
+        },
+        "beginCaptures": {
+          "$ref": "#/definitions/captures"
+        },
+        "endCaptures": {
+          "$ref": "#/definitions/captures"
+        },
+        "whileCaptures": {
+          "$ref": "#/definitions/captures"
+        },
+        "patterns": {
+          "$ref": "#/definitions/patterns"
+        }
+      }
+    },
+    "captures": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": true,
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "patterns": {
+            "$ref": "#/definitions/patterns"
+          }
+        }
+      }
+    }
+  }
+}

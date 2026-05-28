@@ -1,0 +1,51 @@
+MODULE ::: <boundary> {
+  id: liftBoundaryModule,
+  access: public,
+  mode: readonly,
+}
+
+@import(graph) {
+  from: "../segments/lift-segment.graph.tat",
+  imports: [liftGraph],
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-channels.graph.tat",
+  imports: [
+    segmentStatus,
+    safetyRequest,
+    safetyClear,
+    safetyAlmostClear,
+    speedAdjustmentRequest,
+    speedAdjustmentGranted,
+    brakePointDecision,
+    maintenanceStarted,
+    maintenanceCompleted,
+    dispatchRequest,
+    dispatchGranted,
+    dispatchDenied,
+  ],
+}
+
+liftBoundary :/ {
+  networks: [],
+  graphs: [liftGraph],
+  listens: [
+    dispatchRequest,
+    safetyRequest,
+    speedAdjustmentRequest,
+    brakePointDecision,
+  ],
+  exposes: [
+    dispatchGranted,
+    dispatchDenied,
+    segmentStatus,
+    safetyClear,
+    safetyAlmostClear,
+    speedAdjustmentGranted,
+  ],
+}
+
+@export(boundary) {
+  exports: [liftBoundary],
+}

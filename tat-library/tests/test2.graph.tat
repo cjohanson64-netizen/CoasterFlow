@@ -1,0 +1,27 @@
+MODULE ::: <graph> {
+  id: test,
+}
+
+node1 := <node {
+  id: node1,
+}>
+
+graph1 := @seed(graph) {
+  node: [node1],
+  edge: [],
+  state: {
+    testFlag: true,
+  },
+  meta: {},
+  root: node1,
+}
+
+result := @query(state) {
+  target: graph1,
+  key: testFlag,
+  value: true,
+}
+
+@export(graph) {
+  exports: [graph1],
+}

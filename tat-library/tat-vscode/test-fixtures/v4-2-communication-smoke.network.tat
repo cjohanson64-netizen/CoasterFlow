@@ -1,0 +1,138 @@
+MODULE ::: <network> {
+  id: dispatchCommunicationModule,
+  access: public,
+  mode: mutable,
+}
+
+stationNode := <node {
+  id: stationNode,
+  stationReady: true,
+}>
+
+liftNode := <node {
+  id: liftNode,
+  liftAvailable: true,
+}>
+
+train1 := <node {
+  id: train1,
+}>
+
+stationGraph := @seed(graph) {
+  node: [stationNode, train1],
+  edge: [],
+  state: {
+    stationReady: true,
+  },
+  meta: {},
+  root: stationNode,
+}
+
+liftGraph := @seed(graph) {
+  node: [liftNode],
+  edge: [],
+  state: {
+    liftAvailable: true,
+  },
+  meta: {},
+  root: liftNode,
+}
+
+dispatchGraph := @seed(graph) {
+  node: [stationNode, liftNode],
+  edge: [
+    { stationGraph : dispatchesTo : liftGraph },
+    { liftGraph : dispatchesTo : stationGraph },
+  ],
+  state: {},
+  meta: {},
+  root: stationNode,
+}
+
+dispatchProtocol = {
+  channels: [
+    dispatchRequest,
+    dispatchGranted,
+    dispatchDenied,
+  ],
+}
+
+stationBoundary :/ {
+  networks: [],
+  graphs: [stationGraph],
+  listens: [
+    dispatchGranted,
+    dispatchDenied,
+  ],
+  exposes: [
+    dispatchRequest,
+  ],
+}
+
+liftBoundary :/ {
+  networks: [],
+  graphs: [liftGraph],
+  listens: [
+    dispatchRequest,
+  ],
+  exposes: [
+    dispatchGranted,
+    dispatchDenied,
+  ],
+}
+
+stationBoundary ::/ liftBoundary {
+  protocols: [dispatchProtocol],
+  channels: [
+    dispatchRequest,
+    dispatchGranted,
+    dispatchDenied,
+  ],
+  condition: @query(edge) {
+    target: dispatchGraph,
+    from: stationGraph,
+    relation: dispatchesTo,
+    to: liftGraph,
+  },
+}
+
+$/graph(stationGraph) ./ {
+  boundary: stationBoundary,
+  channel: dispatchRequest,
+  payload: {
+    train: train1,
+    requestedAt: 1,
+  },
+}
+
+$/graph(liftGraph) ../ {
+  from: stationBoundary,
+  boundary: liftBoundary,
+  channel: dispatchRequest,
+  condition: @query(state) {
+    target: liftGraph,
+    key: liftAvailable,
+    value: true,
+  },
+  action: dispatchGranted,
+}
+
+weights := @weigh(node) {
+  target: stationNode,
+  options: [stationNode, liftNode],
+  factors: [
+    @derive(value) { node.stationReady * 1 },
+  ],
+}
+
+whereDispatch := @where() {
+  target: dispatchGranted,
+}
+
+whenDispatch := @when() {
+  target: dispatchGranted,
+}
+
+@export(module) {
+  exports: [dispatchCommunicationModule],
+}

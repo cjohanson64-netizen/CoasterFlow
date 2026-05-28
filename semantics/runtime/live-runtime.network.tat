@@ -1,0 +1,21 @@
+MODULE ::: <network> {
+  id: liveRuntimeModule,
+  access: public,
+  mode: mutable,
+}
+
+@import(network) {
+  from: "../networks/coaster-runtime.network.tat",
+  imports: [
+    coasterFlowNetwork,
+  ],
+}
+
+liveRuntimeNetwork := coasterFlowNetwork
+  <- @inject(runtimeState, ".py")
+
+@export(network) {
+  exports: [
+    liveRuntimeNetwork,
+  ],
+}

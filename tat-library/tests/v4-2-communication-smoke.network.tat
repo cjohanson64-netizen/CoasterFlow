@@ -1,0 +1,188 @@
+MODULE ::: <network> {
+  id: dispatchCommunicationModule,
+  access: public,
+  mode: mutable,
+}
+
+stationNode := <node {
+  id: stationNode,
+  stationReady: true,
+}>
+
+liftNode := <node {
+  id: liftNode,
+  liftAvailable: true,
+}>
+
+train1 := <node {
+  id: train1,
+}>
+
+segmentA := <node {
+  id: segmentA,
+  comfort: 8,
+  throughput: 4,
+}>
+
+segmentB := <node {
+  id: segmentB,
+  comfort: 5,
+  throughput: 9,
+}>
+
+segmentC := <node {
+  id: segmentC,
+  comfort: 7,
+  throughput: 6,
+}>
+
+stationGraph := @seed(graph) {
+  node: [stationNode, train1],
+  edge: [],
+  state: {
+    stationReady: true,
+  },
+  meta: {},
+  root: stationNode,
+}
+
+liftGraph := @seed(graph) {
+  node: [liftNode],
+  edge: [],
+  state: {
+    liftAvailable: true,
+  },
+  meta: {},
+  root: liftNode,
+}
+
+dispatchGraph := @seed(graph) {
+  node: [stationNode, liftNode],
+  edge: [
+    { stationGraph : dispatchesTo : liftGraph },
+    { liftGraph : dispatchesTo : stationGraph },
+  ],
+  state: {},
+  meta: {},
+  root: stationNode,
+}
+
+dispatchProtocol = {
+  channels: [
+    dispatchRequest,
+    dispatchGranted,
+    dispatchDenied,
+  ],
+}
+
+stationBoundary :/ {
+  networks: [],
+  graphs: [stationGraph],
+  listens: [
+    dispatchGranted,
+    dispatchDenied,
+  ],
+  exposes: [
+    dispatchRequest,
+  ],
+}
+
+liftBoundary :/ {
+  networks: [],
+  graphs: [liftGraph],
+  listens: [
+    dispatchRequest,
+  ],
+  exposes: [
+    dispatchGranted,
+    dispatchDenied,
+  ],
+}
+
+stationBoundary ::/ liftBoundary {
+  protocols: [dispatchProtocol],
+  channels: [
+    dispatchRequest,
+    dispatchGranted,
+    dispatchDenied,
+  ],
+  condition: @query(edge) {
+    target: dispatchGraph,
+    from: stationGraph,
+    relation: dispatchesTo,
+    to: liftGraph,
+  },
+}
+
+$/graph(stationGraph) ./ {
+  boundary: stationBoundary,
+  channel: dispatchRequest,
+  payload: {
+    train: train1,
+    requestedAt: 1,
+  },
+}
+
+$/graph(liftGraph) ../ {
+  from: stationBoundary,
+  boundary: liftBoundary,
+  channel: dispatchRequest,
+  condition: @query(state) {
+    target: liftGraph,
+    key: liftAvailable,
+    value: true,
+  },
+  action: dispatchGranted,
+}
+
+$/graph(liftGraph) ./ {
+  boundary: liftBoundary,
+  channel: dispatchGranted,
+  payload: {
+    train: train1,
+    grantedAt: 2,
+  },
+}
+
+$/graph(stationGraph) ../ {
+  from: liftBoundary,
+  boundary: stationBoundary,
+  channel: dispatchGranted,
+  condition: @query(state) {
+    target: stationGraph,
+    key: stationReady,
+    value: true,
+  },
+  action: releaseTrain,
+}
+
+weights := @weigh(node) {
+  target: segmentA,
+  options: [
+    segmentA,
+    segmentB,
+    segmentC,
+  ],
+  factors: [
+    @derive(value) { node.comfort * 4 },
+    @derive(value) { node.throughput * 3 },
+  ],
+}
+
+bestSegment := @select(node) {
+  from: weights,
+  orderBy: percentage,
+  limit: 1,
+}
+
+whereDispatch := @where() {
+  target: dispatchGranted,
+}
+
+whenDispatch := @when() {
+  target: dispatchGranted,
+}
+
+@export(module) {
+  exports: [dispatchCommunicationModule],
+}

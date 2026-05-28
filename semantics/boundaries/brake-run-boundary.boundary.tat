@@ -1,0 +1,51 @@
+MODULE ::: <boundary> {
+  id: brakeRunBoundaryModule,
+  access: public,
+  mode: readonly,
+}
+
+@import(graph) {
+  from: "../segments/brake-run-segment.graph.tat",
+  imports: [brakeRunGraph],
+}
+
+@import(node) {
+  from: "../vocabulary/coaster-channels.graph.tat",
+  imports: [
+    segmentStatus,
+    safetyRequest,
+    safetyClear,
+    safetyAlmostClear,
+    speedAdjustmentRequest,
+    speedAdjustmentGranted,
+    brakePointDecision,
+    maintenanceStarted,
+    maintenanceCompleted,
+    dispatchRequest,
+    dispatchGranted,
+    dispatchDenied,
+  ],
+}
+
+brakeRunBoundary :/ {
+  networks: [],
+  graphs: [brakeRunGraph],
+  listens: [
+    safetyRequest,
+    speedAdjustmentRequest,
+    brakePointDecision,
+    maintenanceStarted,
+  ],
+  exposes: [
+    segmentStatus,
+    safetyClear,
+    safetyAlmostClear,
+    brakePointDecision,
+    maintenanceStarted,
+    maintenanceCompleted,
+  ],
+}
+
+@export(boundary) {
+  exports: [brakeRunBoundary],
+}

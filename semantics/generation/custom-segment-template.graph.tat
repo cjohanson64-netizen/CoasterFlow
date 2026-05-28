@@ -1,0 +1,63 @@
+MODULE ::: <graph> {
+  id: customSegmentTemplateModule,
+  access: public,
+  mode: mutable,
+}
+
+customSegmentTemplate := <node {
+  category: template,
+  type: customSegment,
+  expectedDuration: 12,
+  minComfortSpeed: 4,
+  maxComfortSpeed: 9,
+  intensity: 5,
+  structuralHealth: 95,
+  safetyMargin: 90,
+  flowHealth: 85,
+  comfortHealth: 85,
+  readinessHealth: 90,
+}>
+
+customRideElementTemplate := <node {
+  category: template,
+  type: customRideElement,
+  expectedDuration: 12,
+  intensity: 5,
+}>
+
+customExitGateTemplate := <node {
+  category: template,
+  type: exitGate,
+  mode: maintainSpeed,
+}>
+
+customRestZoneTemplate := <node {
+  category: template,
+  type: restZone,
+  occupied: false,
+}>
+
+customSegmentTemplateGraph := @seed(graph) {
+  node: [
+    customSegmentTemplate,
+    customRideElementTemplate,
+    customExitGateTemplate,
+    customRestZoneTemplate,
+  ],
+  edge: [
+    { customSegmentTemplate : requires : customRideElementTemplate },
+    { customSegmentTemplate : requires : customExitGateTemplate },
+    { customSegmentTemplate : requires : customRestZoneTemplate },
+  ],
+  state: {
+    templateReady: true,
+  },
+  meta: {
+    label: CustomSegmentTemplate,
+  },
+  root: customSegmentTemplate,
+}
+
+@export(graph) {
+  exports: [customSegmentTemplateGraph],
+}
